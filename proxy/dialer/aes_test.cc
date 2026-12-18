@@ -56,15 +56,19 @@ DialHandshake::DialHandshake(cipher_p cipher, ConnHolder *holder) : Dialer(std::
   ss_header[ss_header_len - 1] = remote.port();
 
   // write IV and shadowsocks header to in to out buffer
+  size_t data_size = holder->IOSize();
+  vector<char> tmp(data_size);
+  holder->IOBufStream().read(tmp.data(), data_size);
   holder->IOBufStream().write(
       (char *) _cipher->iv().data(),
       _cipher->iv().size()
   );
   holder->IOBufStream().write((char *) ss_header, ss_header_len);
+  holder->IOBufStream().write(tmp.data(), data_size);
 }
 
 ssize_t DialHandshake::toOutWrite(ConnHolder *holder, OutConn *out) {
-  // current IOBufStream: [iv][ss header][payload]
+  // current IOBufStream: [iv][ss header][payload (unencrypted)]
   // move iv to buffer tail
   char iv_buf[16];
   holder->IOBufStream().read(iv_buf, 16);
@@ -72,12 +76,12 @@ ssize_t DialHandshake::toOutWrite(ConnHolder *holder, OutConn *out) {
 
   // encrypt ss header and payload
   try {
-    _cipher->encryptTo(holder->IOBufStream(), holder->IOBufStream(), holder->IOSize() - AES::DEFAULT_KEYLENGTH);
+    _cipher->encryptTo(holder->IOBufStream(), holder->IOBufStream(), holder->IOSize() - AES::BLOCKSIZE);
   } catch (Exception &e) {
     cout << holder->id() << ": AES encryption error in toOutWrite: " << e.what() << endl;
     return -1;
   }
-  // current IOBufStream: [iv][ss header(encrypted)][payload(encrypted)]
+  // current IOBufStream: [iv][ss header (encrypted)][payload (encrypted)]
   holder->outWrite();
   return 0;
 }
