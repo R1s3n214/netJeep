@@ -7,9 +7,6 @@
 
 using namespace std;
 
-extern int conn_closed;
-extern std::mutex closed_count_lock;
-
 TCPIn::TCPIn(tcp_sock_p p, ConnHolder *holder, proxy::AcceptStrategy *strategy)
     : _in_sock(std::move(p)), InConn(holder, strategy) {}
 
@@ -134,18 +131,18 @@ void TCPOut::dial(holder_p holder) {
   if (_dial.addr_type() == AddrType::Domain) {
     _resolver.async_resolve(
         _dial.addr(), to_string(_dial.port()),
-        [this, cap = holder](const error_code err, const ip::tcp::resolver::iterator &it) {
+        [this, cap = holder](const error_code err, const ip::tcp::resolver::results_type &results) {
           if (err)
             return;
-          _dial.parsed_addr() = it->endpoint().address().to_string();
-          dialHelper(*it, cap);
+          _dial.parsed_addr() = results.begin()->endpoint().address().to_string();
+          dialHelper(results.begin()->endpoint(), cap);
         }
     );
   } else {
     _dial.parsed_addr() = _dial.addr();
     dialHelper(
         ip::tcp::endpoint(
-            ip::address::from_string(_dial.addr()),
+            ip::make_address(_dial.addr()),
             _dial.port()
         ),
         holder

@@ -2,6 +2,8 @@
 
 #include <memory>
 #include <functional>
+#include <iostream>
+#include <cstdlib>
 
 #include "asio.hpp"
 
@@ -13,9 +15,6 @@
 using namespace std;
 using namespace asio;
 
-extern long long conn_opened;
-extern mutex closed_count_lock;
-extern long long conn_closed;
 extern Config::Config *global_config;
 
 asio::io_context *AcceptorManager::_ctx = new io_context;

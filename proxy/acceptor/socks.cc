@@ -179,7 +179,7 @@ acceptFunc proxy::Socks::acceptFuncFromConfig(io_context &ctx, Config::Acceptor 
     return nullptr;
   auto address = a.detail->address;
   auto port = a.detail->port;
-  auto ac = new ip::tcp::acceptor(ctx, ip::tcp::endpoint(ip::address::from_string(address), port));
+  auto ac = new ip::tcp::acceptor(ctx, ip::tcp::endpoint(ip::make_address(address), port));
   return [ac, &ctx]() {
     acceptTCP(ac, ctx);
   };

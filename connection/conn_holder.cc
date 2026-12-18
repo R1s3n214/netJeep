@@ -57,6 +57,7 @@ void ConnHolder::dial() {
   _out = router->pickRoute(this, _remote);
   if (_out)
     _out->dial(shared_from_this());
+  // todo: err handle
 }
 
 void ConnHolder::closeIn(CloseType type) {

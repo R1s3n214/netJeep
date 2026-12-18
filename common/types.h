@@ -6,6 +6,12 @@
 
 #include "asio.hpp"
 
+// ssize_t is POSIX; MSVC does not define it.
+#if defined(_MSC_VER)
+#include <BaseTsd.h>
+using ssize_t = SSIZE_T;
+#endif
+
 class ConnHolder;
 class InConn;
 class OutConn;

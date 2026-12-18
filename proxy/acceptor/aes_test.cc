@@ -44,14 +44,15 @@ ssize_t AcceptHandshake::onInRead(ConnHolder *holder, InConn *in) {
   // parse: [ss header][payload]
   uint8_t type;
   holder->IOBufStream().read((char *) &type, 1);
-  uint8_t next_min_len;
+  uint8_t len;
+  std::size_t next_min_len = 0; // should be uint8_t
   if (type == 0x01) {         // IPv4
     next_min_len = 6;
   } else if (type == 0x03) {  // DOMAIN
     if (holder->IOSize() < 1)
       return -1;
-    holder->IOBufStream().read((char *) &next_min_len, 1);
-    next_min_len += 2;
+    holder->IOBufStream().read((char *) &len, 1);
+    next_min_len = len + 2;
   } else if (type == 0x04) {  // IPv6
     next_min_len = 18;
     cout << holder->id() << ": unsupported type" << endl;
@@ -153,7 +154,7 @@ acceptFunc proxy::AES128::acceptFuncFromConfig(io_context &ctx, Config::Acceptor
     return nullptr;
   auto address = a.detail->address;
   auto port = a.detail->port;
-  auto ac = new ip::tcp::acceptor(ctx, ip::tcp::endpoint(ip::address::from_string(address), port));
+  auto ac = new ip::tcp::acceptor(ctx, ip::tcp::endpoint(ip::make_address(address), port));
   return [ac, &ctx, a]() {
     acceptTCP(ac, ctx, a.detail->password.c_str());
   };
