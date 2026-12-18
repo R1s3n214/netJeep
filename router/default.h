@@ -7,7 +7,7 @@ class ConnHolder;
 class NetAddress;
 
 class DefaultRouter : public Router {
- public:
+public:
   out_p pickRoute(ConnHolder *holder, NetAddress &remote) override;
 };
 

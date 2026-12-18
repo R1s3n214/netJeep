@@ -15,10 +15,12 @@ using ssize_t = SSIZE_T;
 class ConnHolder;
 class InConn;
 class OutConn;
+
 namespace proxy {
 class AcceptStrategy;
 class DialStrategy;
 }
+
 class NetAddress;
 
 constexpr ssize_t

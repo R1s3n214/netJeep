@@ -19,9 +19,11 @@ using namespace asio;
  *
  */
 class InConn {
- public:
+public:
   InConn(ConnHolder *holder, proxy::AcceptStrategy *strategy)
-      : _holder(holder), _strategy(strategy) {}
+    : _holder(holder), _strategy(strategy) {
+  }
+
   virtual ~InConn() = default;
 
   virtual void toInRead(holder_p holder);
@@ -34,7 +36,7 @@ class InConn {
 
   virtual void closeMe(CloseType type) = 0;
 
- protected:
+protected:
   ConnHolder *_holder;
   proxy::AcceptStrategy *_strategy;
 };
@@ -49,9 +51,11 @@ class InConn {
  *
  */
 class OutConn {
- public:
+public:
   OutConn(ConnHolder *holder, dialCore core)
-      : _holder(holder), _strategy(core.first), _dial(*core.second) {}
+    : _holder(holder), _strategy(core.first), _dial(*core.second) {
+  }
+
   virtual ~OutConn() = default;
 
   virtual void toOutRead(holder_p holder);
@@ -65,7 +69,7 @@ class OutConn {
   virtual void closeMe(CloseType type) = 0;
   virtual void dial(holder_p holder) = 0;
 
- protected:
+protected:
   ConnHolder *_holder;
   proxy::DialStrategy *_strategy;
   NetAddress _dial;

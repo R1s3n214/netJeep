@@ -12,18 +12,17 @@ class Dialer;
 }
 
 namespace proxy::Direct {
-
 /**
  * @brief DialDirect implements how data transferred directly.
  */
 class Dialer : public DialStrategy {
- public:
+public:
   ssize_t onOutRead(ConnHolder *holder, OutConn *out) override;
   ssize_t onOutWrite(ConnHolder *holder, OutConn *out) override;
   static void init();
   static DialStrategy *startStat();
 
- private:
+private:
   static DialStrategy *_self;
 };
 

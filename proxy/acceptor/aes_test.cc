@@ -9,7 +9,8 @@
 
 using namespace proxy::AES128;
 
-Acceptor::Acceptor(cipher_p cipher) : _cipher(std::move(cipher)) {}
+Acceptor::Acceptor(cipher_p cipher): _cipher(std::move(cipher)) {
+}
 
 void Acceptor::stop() {
   delete this;
@@ -19,7 +20,8 @@ proxy::AcceptStrategy *Acceptor::startStat(cipher_p cipher) {
   return new Handshake(std::move(cipher));
 }
 
-AcceptHandshake::AcceptHandshake(cipher_p cipher) : Acceptor(std::move(cipher)) {}
+AcceptHandshake::AcceptHandshake(cipher_p cipher): Acceptor(std::move(cipher)) {
+}
 
 // Do nothing. This won't be called in this stage
 ssize_t AcceptHandshake::toInWrite(ConnHolder *holder, InConn *in) {
@@ -46,14 +48,17 @@ ssize_t AcceptHandshake::onInRead(ConnHolder *holder, InConn *in) {
   holder->IOBufStream().read((char *) &type, 1);
   uint8_t len;
   std::size_t next_min_len = 0; // should be uint8_t
-  if (type == 0x01) {         // IPv4
+  if (type == 0x01) {
+    // IPv4
     next_min_len = 6;
-  } else if (type == 0x03) {  // DOMAIN
+  } else if (type == 0x03) {
+    // DOMAIN
     if (holder->IOSize() < 1)
       return -1;
     holder->IOBufStream().read((char *) &len, 1);
     next_min_len = len + 2;
-  } else if (type == 0x04) {  // IPv6
+  } else if (type == 0x04) {
+    // IPv6
     next_min_len = 18;
     cout << holder->id() << ": unsupported type" << endl;
     holder->closeAll();
@@ -67,23 +72,26 @@ ssize_t AcceptHandshake::onInRead(ConnHolder *holder, InConn *in) {
   if (holder->IOSize() < next_min_len)
     return -1;
 
-  uint8_t buffer[257];    // address & port
+  uint8_t buffer[257]; // address & port
   holder->IOBufStream().read((char *) buffer, next_min_len);
   string address;
-  uint16_t port = ((uint16_t) * (buffer + next_min_len - 2) << 8) + *(buffer + next_min_len - 1);
-  if (type == 0x01) {     // parse IPv4
+  uint16_t port = ((uint16_t) *(buffer + next_min_len - 2) << 8) + *(buffer + next_min_len - 1);
+  if (type == 0x01) {
+    // parse IPv4
     holder->remote().addr_type() = AddrType::IPv4;
     address.append(to_string(buffer[0]))
-        .append(1, '.')
-        .append(to_string(buffer[1]))
-        .append(1, '.')
-        .append(to_string(buffer[2]))
-        .append(1, '.')
-        .append(to_string(buffer[3]));
-  } else if (type == 0x03) {  // parse DOMAIN
+      .append(1, '.')
+      .append(to_string(buffer[1]))
+      .append(1, '.')
+      .append(to_string(buffer[2]))
+      .append(1, '.')
+      .append(to_string(buffer[3]));
+  } else if (type == 0x03) {
+    // parse DOMAIN
     holder->remote().addr_type() = AddrType::Domain;
     address.append(reinterpret_cast<const char *>(buffer), next_min_len - 2);
-  } else if (type == 0x04) {  // parse IPv6
+  } else if (type == 0x04) {
+    // parse IPv6
     holder->remote().addr_type() = AddrType::IPv6;
     // TODO: parse IPv6, temporary unsupported
     cout << holder->id() << ": unsupported address type" << endl;
@@ -104,7 +112,8 @@ ssize_t AcceptHandshake::onInWrite(ConnHolder *holder, InConn *in) {
   return 0;
 }
 
-AcceptEstablished::AcceptEstablished(cipher_p cipher) : Acceptor(std::move(cipher)) {}
+AcceptEstablished::AcceptEstablished(cipher_p cipher): Acceptor(std::move(cipher)) {
+}
 
 ssize_t AcceptEstablished::toInWrite(ConnHolder *holder, InConn *in) {
   try {
@@ -120,8 +129,7 @@ ssize_t AcceptEstablished::toInWrite(ConnHolder *holder, InConn *in) {
 ssize_t AcceptEstablished::onInRead(ConnHolder *holder, InConn *in) {
   try {
     _cipher->decryptTo(holder->IOBufStream(), holder->IOBufStream(), holder->IOSize());
-  }
-  catch (Exception &e) {
+  } catch (Exception &e) {
     cout << holder->id() << ": cipher decryption error in onInRead: " << e.what() << endl;
     return -1;
   }
@@ -139,10 +147,10 @@ void proxy::AES128::acceptTCP(asio::ip::tcp::acceptor *ac, asio::io_context &ctx
   ac->async_accept(*sp, [sp, ac, &ctx, passwd](const error_code err) {
     if (!err) {
       std::make_shared<ConnHolder>(
-          ctx, make_shared<TCPIn>(
-              sp, nullptr, Acceptor::startStat(make_shared < cipher::AES::Cipher < 128 >> (passwd))
-          ),
-          0
+        ctx, make_shared<TCPIn>(
+          sp, nullptr, Acceptor::startStat(make_shared<cipher::AES::Cipher<128>>(passwd))
+        ),
+        0
       )->start();
     }
     acceptTCP(ac, ctx, passwd);

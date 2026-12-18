@@ -11,7 +11,7 @@ class ConnHolder;
  * @brief TCPIn is TCP implementation of in socket.
  */
 class TCPIn : public InConn {
- public:
+public:
   TCPIn(tcp_sock_p p, ConnHolder *holder, proxy::AcceptStrategy *strategy);
 
   void toInRead(holder_p holder) override;
@@ -20,7 +20,7 @@ class TCPIn : public InConn {
   void inWrite(holder_p holder) override;
   void closeMe(CloseType type) override;
 
- private:
+private:
   tcp_sock_p _in_sock;
 };
 
@@ -28,7 +28,7 @@ class TCPIn : public InConn {
  * @brief TCPOut is TCP implementation of out socket.
  */
 class TCPOut : public OutConn {
- public:
+public:
   TCPOut(ConnHolder *holder, dialCore core);
 
   void toOutRead(holder_p holder) override;
@@ -39,7 +39,7 @@ class TCPOut : public OutConn {
 
   void dial(holder_p holder) override;
 
- private:
+private:
   tcp_sock_p _out_sock;
   ip::tcp::resolver _resolver;
 

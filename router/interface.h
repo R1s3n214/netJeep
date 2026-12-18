@@ -6,11 +6,12 @@
 namespace proxy {
 class DialStrategy;
 }
+
 class NetAddress;
 class ConnHolder;
 
 class Router {
- public:
+public:
   virtual out_p pickRoute(ConnHolder *holder, NetAddress &remote) = 0;
 };
 

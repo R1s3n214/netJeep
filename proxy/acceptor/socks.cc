@@ -30,7 +30,7 @@ ssize_t Negotiation::onInRead(ConnHolder *holder, InConn *in) {
   uint8_t n_method = buf[1];
   if (buf[1] != holder->IOBuf().size()) {
     cout << holder->id() << ": bad socks5 handshake: "
-         << (int) buf[1] << " != " << (int) holder->IOBuf().size() << endl;
+      << (int) buf[1] << " != " << (int) holder->IOBuf().size() << endl;
   }
   holder->IOBufStream().read((char *) (buf + 2), n_method);
   // if 0x00 in buffer, OK
@@ -72,11 +72,14 @@ ssize_t ReqParse::onInRead(ConnHolder *holder, InConn *in) {
   holder->IOBufStream().read((char *) buffer, 5);
   uint16_t expected_len;
   uint8_t type = buffer[3];
-  if (type == 0x01) {     // IPv4
+  if (type == 0x01) {
+    // IPv4
     expected_len = 10;
-  } else if (type == 0x03) {  // Domain
+  } else if (type == 0x03) {
+    // Domain
     expected_len = buffer[4] + 7;
-  } else if (type == 0x04) {  // IPv6
+  } else if (type == 0x04) {
+    // IPv6
     expected_len = 22;
   } else {
     cout << holder->id() << ": unsupported address type" << endl;
@@ -93,20 +96,23 @@ ssize_t ReqParse::onInRead(ConnHolder *holder, InConn *in) {
     holder->remote().conn_type() = ConnType::UDP;
 
   string address;
-  uint16_t port = ((uint16_t) * (buffer + buf_size - 2) << 8) + *(buffer + buf_size - 1);
-  if (type == 0x01) {     // parse IPv4
+  uint16_t port = ((uint16_t) *(buffer + buf_size - 2) << 8) + *(buffer + buf_size - 1);
+  if (type == 0x01) {
+    // parse IPv4
     holder->remote().addr_type() = AddrType::IPv4;
     address.append(to_string(buffer[4]))
-        .append(1, '.')
-        .append(to_string(buffer[5]))
-        .append(1, '.')
-        .append(to_string(buffer[6]))
-        .append(1, '.')
-        .append(to_string(buffer[7]));
-  } else if (type == 0x03) {  // parse DOMAIN
+      .append(1, '.')
+      .append(to_string(buffer[5]))
+      .append(1, '.')
+      .append(to_string(buffer[6]))
+      .append(1, '.')
+      .append(to_string(buffer[7]));
+  } else if (type == 0x03) {
+    // parse DOMAIN
     holder->remote().addr_type() = AddrType::Domain;
     address.append(reinterpret_cast<const char *>(buffer + 5), buffer[4]);
-  } else if (type == 0x04) {  // parse IPv6
+  } else if (type == 0x04) {
+    // parse IPv6
     holder->remote().addr_type() = AddrType::IPv6;
     // TODO: parse IPv6, temporary unsupported
     cout << holder->id() << ": unsupported address type" << endl;
@@ -119,7 +125,6 @@ ssize_t ReqParse::onInRead(ConnHolder *holder, InConn *in) {
   holder->OIBufStream().write("\x05\x00\x00\x01\x00\x00\x00\x00\x00\x00", 10);
   holder->inWrite();
   return 0;
-
 }
 
 ssize_t ReqParse::onInWrite(ConnHolder *holder, InConn *in) {
@@ -165,8 +170,8 @@ void proxy::Socks::acceptTCP(asio::ip::tcp::acceptor *ac, asio::io_context &ctx)
   ac->async_accept(*sp, [sp, ac, &ctx](const error_code err) {
     if (!err) {
       std::make_shared<ConnHolder>(
-          ctx, make_shared<TCPIn>(sp, nullptr, Acceptor::startStat()),
-          0
+        ctx, make_shared<TCPIn>(sp, nullptr, Acceptor::startStat()),
+        0
       )->start();
     }
     acceptTCP(ac, ctx);

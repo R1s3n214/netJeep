@@ -16,10 +16,10 @@ void Config::to_json(json &j, const Detail *detail) {
     return;
   }
   j = json{
-      {"address", detail->address},
-      {"type", detail->type},
-      {"password", detail->password},
-      {"port", detail->port}
+    {"address", detail->address},
+    {"type", detail->type},
+    {"password", detail->password},
+    {"port", detail->port}
   };
 }
 
@@ -28,36 +28,40 @@ void Config::from_json(const json &j, Detail *&detail) {
     detail = new Detail();
   try {
     j.at("address").get_to(detail->address);
-  } catch (...) {}
+  } catch (...) {
+  }
   try {
     j.at("type").get_to(detail->type);
-  }
-  catch (...) {
+  } catch (...) {
     detail->type = "domain";
   }
   try {
     j.at("password").get_to(detail->password);
-  } catch (...) {}
+  } catch (...) {
+  }
   try {
     j.at("port").get_to(detail->port);
-  } catch (...) {}
+  } catch (...) {
+  }
 }
 
 void Config::to_json(json &j, const Acceptor &a) {
   j = json{
-      {"tag", a.tag},
-      {"protocol", a.protocol},
-      {"detail", a.detail},
+    {"tag", a.tag},
+    {"protocol", a.protocol},
+    {"detail", a.detail},
   };
 }
 
 void Config::from_json(const json &j, Acceptor &a) {
   try {
     j.at("tag").get_to(a.tag);
-  } catch (...) {}
+  } catch (...) {
+  }
   try {
     j.at("protocol").get_to(a.protocol);
-  } catch (...) {}
+  } catch (...) {
+  }
   try {
     j.at("detail").get_to(a.detail);
   } catch (json::out_of_range &e) {
@@ -67,19 +71,21 @@ void Config::from_json(const json &j, Acceptor &a) {
 
 void Config::to_json(json &j, const Dialer &d) {
   j = json{
-      {"tag", d.tag},
-      {"protocol", d.protocol},
-      {"detail", d.detail},
+    {"tag", d.tag},
+    {"protocol", d.protocol},
+    {"detail", d.detail},
   };
 }
 
 void Config::from_json(const json &j, Dialer &d) {
   try {
     j.at("tag").get_to(d.tag);
-  } catch (...) {}
+  } catch (...) {
+  }
   try {
     j.at("protocol").get_to(d.protocol);
-  } catch (...) {}
+  } catch (...) {
+  }
   try {
     j.at("detail").get_to(d.detail);
   } catch (json::out_of_range &e) {
@@ -88,15 +94,19 @@ void Config::from_json(const json &j, Dialer &d) {
 }
 
 void Config::to_json(json &j, const Config &c) {
-  j = json({{"acceptors", c.acceptors},
-            {"dialers", c.dialers}});
+  j = json({
+    {"acceptors", c.acceptors},
+    {"dialers", c.dialers}
+  });
 }
 
 void Config::from_json(const json &j, Config &c) {
   try {
     j.at("acceptors").get_to(c.acceptors);
-  } catch (...) {}
+  } catch (...) {
+  }
   try {
     j.at("dialers").get_to(c.dialers);
-  } catch (...) {}
+  } catch (...) {
+  }
 }

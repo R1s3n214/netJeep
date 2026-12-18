@@ -9,7 +9,6 @@
 class ConnHolder;
 
 namespace proxy {
-
 /**
  * @brief AcceptStrategy parses out necessary information for DialStrategy.
  *
@@ -24,7 +23,7 @@ namespace proxy {
  *
  */
 class AcceptStrategy {
- public:
+public:
   /**
    * toInRead will be called before holder->inRead() be called.
    * It does prepare job before async_read from in_socket.
@@ -80,7 +79,7 @@ class AcceptStrategy {
  *
  */
 class DialStrategy {
- public:
+public:
   /**
    * toOutRead will be called before holder->outRead() be called.
    * It does prepare job before async_read from in_socket.
@@ -123,7 +122,6 @@ class DialStrategy {
 
   virtual void stop();
 };
-
 }
 
 #endif

@@ -24,7 +24,7 @@ dialCoreBuilder DialerManager::_default_builder;
 
 void AcceptorManager::init() {
   try {
-    for (Config::Acceptor &ac : global_config->acceptors) {
+    for (Config::Acceptor &ac: global_config->acceptors) {
       if (ac.protocol == "socks")
         addAcceptable(ac.tag, proxy::Socks::acceptFuncFromConfig(*_ctx, ac));
       if (ac.protocol == "aes_128_cfb_test")
@@ -53,14 +53,14 @@ AcceptorManager *AcceptorManager::getAcceptor() {
 }
 
 void AcceptorManager::acceptAll() {
-  for (auto &accept : _acceptor_holder)
+  for (auto &accept: _acceptor_holder)
     accept();
   _ctx->run();
 }
 
 void DialerManager::init() {
   try {
-    for (Config::Dialer &d : global_config->dialers) {
+    for (Config::Dialer &d: global_config->dialers) {
       if (d.protocol == "direct")
         addDialerBuilder(d.tag, proxy::Direct::dialBuilderFromConfig(d));
       if (d.protocol == "aes_128_cfb_test")

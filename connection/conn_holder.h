@@ -25,7 +25,7 @@
  *
  */
 class ConnHolder : public enable_shared_from_this<ConnHolder> {
- public:
+public:
   ConnHolder(asio::io_context &ctx, in_p in, long long id);
   ~ConnHolder();
 
@@ -57,7 +57,7 @@ class ConnHolder : public enable_shared_from_this<ConnHolder> {
   void closeOut(CloseType type);
   void closeAll();
 
- private:
+private:
   asio::io_context &_ctx;
   long long _id;
 

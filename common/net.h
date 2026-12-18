@@ -11,15 +11,17 @@ using namespace std;
  * @brief NetAddress stores information of real remote target.
  */
 class NetAddress {
- public:
+public:
   NetAddress() = default;
+
   NetAddress(ConnType ct, AddrType at,
              const string &addr,
              uint16_t port)
-      : _conn_type(ct),
-        _addr_type(at),
-        _remote_address(addr),
-        _remote_port(port) {}
+    : _conn_type(ct),
+      _addr_type(at),
+      _remote_address(addr),
+      _remote_port(port) {
+  }
 
   NetAddress(const NetAddress &rhs) {
     _remote_address = rhs._remote_address;
@@ -64,7 +66,7 @@ class NetAddress {
     // TODO: do parse job
   }
 
- private:
+private:
   string _remote_address;
   uint16_t _remote_port;
   ConnType _conn_type;

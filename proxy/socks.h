@@ -22,7 +22,7 @@ namespace proxy::Socks {
  *
  */
 class Acceptor : public AcceptStrategy {
- public:
+public:
   ssize_t onInRead(ConnHolder *holder, InConn *in) override = 0;
   ssize_t onInWrite(ConnHolder *holder, InConn *in) override = 0;
 
@@ -31,43 +31,43 @@ class Acceptor : public AcceptStrategy {
 };
 
 class Negotiation : public Acceptor {
- public:
+public:
   ssize_t onInRead(ConnHolder *holder, InConn *in) override;
   ssize_t onInWrite(ConnHolder *holder, InConn *in) override;
   static void init();
   static AcceptStrategy *instance();
 
- private:
+private:
   Negotiation() = default;
   static AcceptStrategy *_self;
 };
 
 class ReqParse : public Acceptor {
- public:
+public:
   ssize_t onInRead(ConnHolder *holder, InConn *in) override;
   ssize_t onInWrite(ConnHolder *holder, InConn *in) override;
   static void init();
   static AcceptStrategy *instance();
 
- private:
+private:
   ReqParse() = default;
   static AcceptStrategy *_self;
 };
 
 class Established : public Acceptor {
- public:
+public:
   ssize_t onInRead(ConnHolder *holder, InConn *in) override;
   ssize_t onInWrite(ConnHolder *holder, InConn *in) override;
   static void init();
   static AcceptStrategy *instance();
 
- private:
+private:
   Established() = default;
   static AcceptStrategy *_self;
 };
 
-void acceptTCP(asio::ip::tcp::acceptor *ac, asio::io_context &ctx);
-acceptFunc acceptFuncFromConfig(asio::io_context &ctx, Config::Acceptor &a);
+void acceptTCP(asio::ip::tcp::acceptor * ac, asio::io_context & ctx);
+acceptFunc acceptFuncFromConfig(asio::io_context & ctx, Config::Acceptor & a);
 }
 
 #endif

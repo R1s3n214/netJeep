@@ -12,9 +12,12 @@
 [[deprecated("Weak robustness. Replaced by asio::streambuf")]]
 static constexpr ssize_t
 BUF_CAP = 2048;
+
 class Buffer {
- public:
-  Buffer() : _len(0), _cap(BUF_CAP) {};
+public:
+  Buffer(): _len(0), _cap(BUF_CAP) {
+  };
+
   uint8_t *get() {
     return _buf;
   }
@@ -38,7 +41,7 @@ class Buffer {
     return size;
   }
 
- private:
+private:
   uint8_t _buf[BUF_CAP];
   ssize_t _len;
   ssize_t _cap;

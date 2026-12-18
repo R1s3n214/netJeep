@@ -15,14 +15,12 @@ using namespace std;
 using namespace CryptoPP;
 
 namespace cipher::AES {
-
 template<unsigned int KEY_LENGTH>
 class Cipher {
- public:
-
+public:
   // this constructor for dialer
   explicit Cipher(const char *raw_key)
-      : _iv(CryptoPP::AES::BLOCKSIZE) {
+    : _iv(CryptoPP::AES::BLOCKSIZE) {
     makeKey(raw_key);
     // generate IV
     AutoSeededRandomPool prng;
@@ -32,8 +30,7 @@ class Cipher {
 
   // this constructor for listener
   Cipher(const char *raw_key, const char *iv)
-      : _iv(CryptoPP::AES::BLOCKSIZE) {
-
+    : _iv(CryptoPP::AES::BLOCKSIZE) {
   }
 
   void encryptTo(istream &is, ostream &os, size_t sz) {
@@ -55,7 +52,7 @@ class Cipher {
     _decryption.SetKeyWithIV(_key, _key.size(), _iv);
   }
 
- private:
+private:
   SecByteBlock _iv;
   SecByteBlock _key;
   CFB_Mode<CryptoPP::AES>::Encryption _encryption;
@@ -70,7 +67,6 @@ class Cipher {
     _key.Append((CryptoPP::byte *) digest.data(), KEY_LENGTH / 8);
   }
 };
-
 }
 
 #endif

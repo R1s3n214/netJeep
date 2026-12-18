@@ -14,7 +14,7 @@ class io_context;
 }
 
 class AcceptorManager {
- public:
+public:
   AcceptorManager() = delete;
   static void init();
   static void initWithContext(asio::io_context &ctx);
@@ -23,13 +23,13 @@ class AcceptorManager {
   static AcceptorManager *getAcceptor();
   static void acceptAll();
 
- private:
+private:
   static asio::io_context *_ctx;
   static vector<acceptFunc> _acceptor_holder;
 };
 
 class DialerManager {
- public:
+public:
   DialerManager() = delete;
   static void init();
 
@@ -37,7 +37,7 @@ class DialerManager {
   static dialCore getDialCoreForHolder(const string &tag, ConnHolder *holder);
   static dialCore getDefaultDialerForHolder(ConnHolder *holder);
 
- private:
+private:
   static unordered_map<string, dialCoreBuilder> _tagged_dialer;
   static dialCoreBuilder _default_builder;
 };

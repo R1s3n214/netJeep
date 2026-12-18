@@ -3,7 +3,7 @@
 #include "config/config.h"
 
 class ConfigTest : public ::testing::Test {
- protected:
+protected:
   void SetUp() override {
     _c = Config::loadConfig("config/test_config.json");
   }
@@ -15,8 +15,7 @@ class ConfigTest : public ::testing::Test {
   Config::Config *_c;
 };
 
-TEST_F(ConfigTest, configTest
-) {
+TEST_F(ConfigTest, configTest) {
   ASSERT_EQ(_c->acceptors.size(), 2);
   ASSERT_EQ(_c->dialers.size(), 2);
   auto &socks_in = _c->acceptors[0];

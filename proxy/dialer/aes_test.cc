@@ -11,18 +11,19 @@
 
 using namespace proxy::AES128;
 
-Dialer::Dialer(cipher_p cipher) : _cipher(std::move(cipher)) {}
+Dialer::Dialer(cipher_p cipher): _cipher(std::move(cipher)) {
+}
 
 void Dialer::stop() {
   delete this;
 }
 
 proxy::DialStrategy *Dialer::startStat(const char *passwd, ConnHolder *holder) {
-  cipher_p c(new cipher::AES::Cipher<128>(passwd));
+  cipher_p c(new cipher::AES::Cipher < 128 > (passwd));
   return new Handshake(std::move(c), holder);
 }
 
-DialHandshake::DialHandshake(cipher_p cipher, ConnHolder *holder) : Dialer(std::move(cipher)) {
+DialHandshake::DialHandshake(cipher_p cipher, ConnHolder *holder): Dialer(std::move(cipher)) {
   // prepare shadowsocks header
   uint8_t ss_header[259];
   uint16_t ss_header_len;
@@ -60,8 +61,8 @@ DialHandshake::DialHandshake(cipher_p cipher, ConnHolder *holder) : Dialer(std::
   vector<char> tmp(data_size);
   holder->IOBufStream().read(tmp.data(), data_size);
   holder->IOBufStream().write(
-      (char *) _cipher->iv().data(),
-      _cipher->iv().size()
+    (char *) _cipher->iv().data(),
+    _cipher->iv().size()
   );
   holder->IOBufStream().write((char *) ss_header, ss_header_len);
   holder->IOBufStream().write(tmp.data(), data_size);
@@ -109,7 +110,8 @@ ssize_t DialHandshake::onOutWrite(ConnHolder *holder, OutConn *out) {
   return 0;
 }
 
-DialEstablished::DialEstablished(cipher_p cipher, ConnHolder *holder) : Dialer(std::move(cipher)) {}
+DialEstablished::DialEstablished(cipher_p cipher, ConnHolder *holder): Dialer(std::move(cipher)) {
+}
 
 ssize_t DialEstablished::toOutWrite(ConnHolder *holder, OutConn *out) {
   try {

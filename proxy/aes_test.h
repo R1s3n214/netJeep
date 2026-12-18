@@ -26,10 +26,11 @@ class DialHandshake;
 class DialEstablished;
 
 class Acceptor : public AcceptStrategy {
- public:
+public:
   using Handshake = AcceptHandshake;
   using Established = AcceptEstablished;
- public:
+
+public:
   explicit Acceptor(cipher_p cipher);
   virtual ~Acceptor() = default;
 
@@ -37,31 +38,32 @@ class Acceptor : public AcceptStrategy {
 
   static AcceptStrategy *startStat(cipher_p cipher);
 
- protected:
+protected:
   cipher_p _cipher;
 };
 
 class AcceptHandshake : public Acceptor {
- public:
+public:
   explicit AcceptHandshake(cipher_p cipher);
-  ssize_t toInWrite(ConnHolder *holder, InConn *in) override;     // encrypt before write
-  ssize_t onInRead(ConnHolder *holder, InConn *in) override;      // decrypt after read
+  ssize_t toInWrite(ConnHolder *holder, InConn *in) override; // encrypt before write
+  ssize_t onInRead(ConnHolder *holder, InConn *in) override;  // decrypt after read
   ssize_t onInWrite(ConnHolder *holder, InConn *in) override;
 };
 
 class AcceptEstablished : public Acceptor {
- public:
+public:
   explicit AcceptEstablished(cipher_p cipher);
-  ssize_t toInWrite(ConnHolder *holder, InConn *in) override;     // encrypt before write
-  ssize_t onInRead(ConnHolder *holder, InConn *in) override;      // decrypt after read
+  ssize_t toInWrite(ConnHolder *holder, InConn *in) override; // encrypt before write
+  ssize_t onInRead(ConnHolder *holder, InConn *in) override;  // decrypt after read
   ssize_t onInWrite(ConnHolder *holder, InConn *in) override;
 };
 
 class Dialer : public DialStrategy {
- public:
+public:
   using Handshake = DialHandshake;
   using Established = DialEstablished;
- public:
+
+public:
   explicit Dialer(cipher_p cipher);
   virtual ~Dialer() = default;
 
@@ -69,23 +71,23 @@ class Dialer : public DialStrategy {
 
   static DialStrategy *startStat(const char *passwd, ConnHolder *holder);
 
- protected:
+protected:
   cipher_p _cipher;
 };
 
 class DialHandshake : public Dialer {
- public:
+public:
   DialHandshake(cipher_p cipher, ConnHolder *holder);
-  ssize_t toOutWrite(ConnHolder *holder, OutConn *out) override;  // encrypt before write
-  ssize_t onOutRead(ConnHolder *holder, OutConn *out) override;   // decrypt after read
+  ssize_t toOutWrite(ConnHolder *holder, OutConn *out) override; // encrypt before write
+  ssize_t onOutRead(ConnHolder *holder, OutConn *out) override;  // decrypt after read
   ssize_t onOutWrite(ConnHolder *holder, OutConn *out) override;
 };
 
 class DialEstablished : public Dialer {
- public:
+public:
   DialEstablished(cipher_p cipher, ConnHolder *holder);
-  ssize_t toOutWrite(ConnHolder *holder, OutConn *out) override;  // encrypt before write
-  ssize_t onOutRead(ConnHolder *holder, OutConn *out) override;   // decrypt after read
+  ssize_t toOutWrite(ConnHolder *holder, OutConn *out) override; // encrypt before write
+  ssize_t onOutRead(ConnHolder *holder, OutConn *out) override;  // decrypt after read
   ssize_t onOutWrite(ConnHolder *holder, OutConn *out) override;
 };
 

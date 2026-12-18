@@ -19,6 +19,6 @@ int main(int argc, char **argv) {
   signal_set.async_wait([&](const error_code error, int signum) {
     exit(0);
   });
-  AcceptorManager::acceptAll();   // block!
+  AcceptorManager::acceptAll(); // block!
   return 0;
 }
