@@ -1,6 +1,8 @@
 #include "proxy/socks.h"
 
 #include <memory>
+#include <span>
+#include <algorithm>
 
 #include "connection/conn_holder.h"
 #include "connection/connection.h"
@@ -25,19 +27,35 @@ proxy::AcceptStrategy *Acceptor::startStat() {
 }
 
 ssize_t Negotiation::onInRead(ConnHolder *holder, InConn *in) {
-  uint8_t buf[257];
-  holder->IOBufStream().read((char *) buf, 2);
-  uint8_t n_method = buf[1];
-  if (buf[1] != holder->IOBuf().size()) {
-    cout << holder->id() << ": bad socks5 handshake: "
-      << (int) buf[1] << " != " << (int) holder->IOBuf().size() << endl;
+  auto data = holder->IOBuf().data();
+  std::span buffer(static_cast<const uint8_t *>(data.data()), data.size());
+  if (buffer.size() < 2) {
+    holder->inRead(); // read again
+    return 0;
   }
-  holder->IOBufStream().read((char *) (buf + 2), n_method);
-  // if 0x00 in buffer, OK
-  if (n_method <= 0 || buf[0] != 0x05 || buf[2] != 0x00) {
-    cout << holder->id() << ": unsupported socks5" << endl;
+  uint8_t n_method = buffer[1];
+
+  if (buffer[0] != 0x05 || n_method == 0) {
+    std::cout << "invalid socks5 request" << std::endl;
+    holder->closeAll();
     return -1;
   }
+
+  size_t total = 2 + n_method; // VER(1) + NMETHODS(1) + METHODS
+  if (buffer.size() < total) {
+    holder->inRead(); // read again
+    return 0;
+  }
+  auto methods = buffer.subspan(2, n_method);
+
+  // todo: more methods
+  if (std::find(methods.begin(), methods.end(), 0x00) == methods.end()) {
+    cout << holder->id() << ": unsupported socks5" << endl;
+    holder->closeAll();
+    return -1;
+  }
+  holder->IOBuf().consume(total);
+
   holder->OIBufStream().write("\x05\x00", 2);
   holder->inWrite();
   return 0;
@@ -48,7 +66,11 @@ ssize_t Negotiation::onInWrite(ConnHolder *holder, InConn *in) {
     holder->inWrite();
   } else {
     in->strategy() = ReqParse::instance();
-    holder->inRead();
+    if (holder->IOSize() > 0) {
+      in->strategy()->onInRead(holder, in);
+    } else {
+      holder->inRead();
+    }
   }
   return 0;
 }
@@ -63,13 +85,17 @@ proxy::AcceptStrategy *Negotiation::instance() {
 }
 
 ssize_t ReqParse::onInRead(ConnHolder *holder, InConn *in) {
-  uint16_t buf_size = holder->IOBuf().size();
-  if (buf_size < 5) {
-    cout << holder->id() << ": invalid socks5 request" << endl;
+  auto data = holder->IOBuf().data();
+  std::span buffer(static_cast<const uint8_t *>(data.data()), data.size());
+  if (buffer.size() < 5) {
+    holder->inRead(); // read again
+    return 0;
+  }
+  if (buffer[0] != 0x05) {
+    std::cout << "invalid socks5 reqParse" << std::endl;
+    holder->closeAll();
     return -1;
   }
-  uint8_t buffer[262];
-  holder->IOBufStream().read((char *) buffer, 5);
   uint16_t expected_len;
   uint8_t type = buffer[3];
   if (type == 0x01) {
@@ -83,20 +109,30 @@ ssize_t ReqParse::onInRead(ConnHolder *holder, InConn *in) {
     expected_len = 22;
   } else {
     cout << holder->id() << ": unsupported address type" << endl;
+    holder->closeAll();
     return -1;
   }
 
-  if (expected_len != buf_size)
-    return -1;
-  holder->IOBufStream().read((char *) (buffer + 5), expected_len - 5);
+  if (buffer.size() < expected_len) {
+    holder->inRead();
+    return 0;
+  }
 
-  if (buffer[1] == 0x01)
+  if (buffer[1] == 0x01) {
     holder->remote().conn_type() = ConnType::TCP;
-  else if (buffer[1] == 0x03)
+  } else if (buffer[1] == 0x03) {
     holder->remote().conn_type() = ConnType::UDP;
+    // todo:
+    holder->closeAll();
+    return -1;
+  } else {
+    // todo:
+    holder->closeAll();
+    return -1;
+  }
 
   string address;
-  uint16_t port = ((uint16_t) *(buffer + buf_size - 2) << 8) + *(buffer + buf_size - 1);
+  uint16_t port = (uint16_t) (buffer[expected_len - 2] << 8) + buffer[expected_len - 1];
   if (type == 0x01) {
     // parse IPv4
     holder->remote().addr_type() = AddrType::IPv4;
@@ -110,14 +146,17 @@ ssize_t ReqParse::onInRead(ConnHolder *holder, InConn *in) {
   } else if (type == 0x03) {
     // parse DOMAIN
     holder->remote().addr_type() = AddrType::Domain;
-    address.append(reinterpret_cast<const char *>(buffer + 5), buffer[4]);
+    auto host = buffer.subspan(5, buffer[4]);
+    address.append(host.begin(), host.end());
   } else if (type == 0x04) {
     // parse IPv6
     holder->remote().addr_type() = AddrType::IPv6;
     // TODO: parse IPv6, temporary unsupported
     cout << holder->id() << ": unsupported address type" << endl;
+    holder->closeAll();
     return -1;
   }
+  holder->IOBuf().consume(expected_len);
 
   holder->remote().addr() = std::move(address);
   holder->remote().port() = port;
