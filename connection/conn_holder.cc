@@ -7,8 +7,8 @@
 
 ConnHolder::ConnHolder(asio::io_context &ctx, in_p in, long long id)
   : _ctx(ctx), _in(std::move(in)), _id(id),
-    _in_to_out_buf(MAX_BUF_SIZE),
-    _out_to_in_buf(MAX_BUF_SIZE),
+    _in_to_out_buf(MAX_BUF_SIZE + 512),
+    _out_to_in_buf(MAX_BUF_SIZE + 512),
     _in_to_out_stream(&_in_to_out_buf),
     _out_to_in_stream(&_out_to_in_buf) {
   if (_in->holder() == nullptr)

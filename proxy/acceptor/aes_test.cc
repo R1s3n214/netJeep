@@ -30,36 +30,86 @@ ssize_t AcceptHandshake::toInWrite(ConnHolder *holder, InConn *in) {
 
 ssize_t AcceptHandshake::onInRead(ConnHolder *holder, InConn *in) {
   // parse shadowsocks header: [iv][ss header][payload]
+  if (holder->IOBuf().size() < 16) {
+    holder->inRead();
+    return 0;
+  }
   FileSource fs(holder->IOBufStream(), false, new ArraySink(_cipher->iv(), 16));
   if (fs.Pump(16) != 16) {
     cout << holder->id() << ": iv parsed error" << endl;
     holder->closeAll();
+    return -1;
   }
   _cipher->flushCipher();
+
+  in->strategy() = new SSHeader(_cipher);
+  delete this;
+  if (holder->IOBuf().size() > 0) {
+    in->strategy()->onInRead(holder, in);
+  } else {
+    holder->inRead();
+  }
+
+  return 0;
+}
+
+// Do nothing. This won't be called in this stage
+ssize_t AcceptHandshake::onInWrite(ConnHolder *holder, InConn *in) {
+  return 0;
+}
+
+// type + host + port
+constexpr size_t MAX_SS_HEADER_LEN = 1 + 1 + 255 + 2;
+
+AcceptSSHeader::AcceptSSHeader(cipher_p cipher)
+  : Acceptor(std::move(cipher)), _plain(MAX_BUF_SIZE + MAX_SS_HEADER_LEN), _plain_stream(&_plain) {
+}
+
+// Do nothing. This won't be called in this stage
+ssize_t AcceptSSHeader::toInWrite(ConnHolder *holder, InConn *in) {
+  return 0;
+}
+
+ssize_t AcceptSSHeader::onInRead(ConnHolder *holder, InConn *in) {
+  // todo:
   try {
-    _cipher->decryptTo(holder->IOBufStream(), holder->IOBufStream(), holder->IOSize());
+    _cipher->decryptTo(holder->IOBufStream(), _plain_stream, holder->IOSize());
   } catch (Exception &e) {
     cout << holder->id() << ": shadowsocks header decryption error" << endl;
     holder->closeAll();
+    return -1;
   }
-
   // parse: [ss header][payload]
-  uint8_t type;
-  holder->IOBufStream().read((char *) &type, 1);
-  uint8_t len;
-  std::size_t next_min_len = 0; // should be uint8_t
+  // [ss header]: [type(1)][host(var)][port(2)]
+  std::span ss_header(static_cast<const uint8_t *>(_plain.data().data()), _plain.size());
+  if (ss_header.size() < 1) {
+    holder->inRead();
+    return 0;
+  }
+  uint8_t type = ss_header[0];
+
+  uint8_t domain_len;
+  std::size_t host_and_port_len = 0; // should be uint8_t
+  std::span ss_header_host = ss_header.subspan(1);
   if (type == 0x01) {
     // IPv4
-    next_min_len = 6;
+    host_and_port_len = 6;
   } else if (type == 0x03) {
     // DOMAIN
-    if (holder->IOSize() < 1)
+    if (ss_header_host.size() < 1) {
+      holder->inRead();
+      return 0;
+    }
+    domain_len = ss_header_host[0];
+    if (domain_len == 0) {
+      holder->closeAll();
       return -1;
-    holder->IOBufStream().read((char *) &len, 1);
-    next_min_len = len + 2;
+    }
+    host_and_port_len = domain_len + 2;
+    ss_header_host = ss_header_host.subspan(1);
   } else if (type == 0x04) {
     // IPv6
-    next_min_len = 18;
+    host_and_port_len = 18;
     cout << holder->id() << ": unsupported type" << endl;
     holder->closeAll();
     return -1;
@@ -69,32 +119,33 @@ ssize_t AcceptHandshake::onInRead(ConnHolder *holder, InConn *in) {
     return -1;
   }
 
-  if (holder->IOSize() < next_min_len)
-    return -1;
+  if (ss_header_host.size() < host_and_port_len) {
+    holder->inRead();
+    return 0;
+  }
 
-  uint8_t buffer[257]; // address & port
-  holder->IOBufStream().read((char *) buffer, next_min_len);
   string address;
-  uint16_t port = ((uint16_t) *(buffer + next_min_len - 2) << 8) + *(buffer + next_min_len - 1);
+  uint16_t port = ((uint16_t) (ss_header_host[host_and_port_len - 2]) << 8) + (ss_header_host[host_and_port_len - 1]);
   if (type == 0x01) {
     // parse IPv4
     holder->remote().addr_type() = AddrType::IPv4;
-    address.append(to_string(buffer[0]))
+    address.append(to_string(ss_header_host[0]))
       .append(1, '.')
-      .append(to_string(buffer[1]))
+      .append(to_string(ss_header_host[1]))
       .append(1, '.')
-      .append(to_string(buffer[2]))
+      .append(to_string(ss_header_host[2]))
       .append(1, '.')
-      .append(to_string(buffer[3]));
+      .append(to_string(ss_header_host[3]));
   } else if (type == 0x03) {
     // parse DOMAIN
     holder->remote().addr_type() = AddrType::Domain;
-    address.append(reinterpret_cast<const char *>(buffer), next_min_len - 2);
+    address.append(ss_header_host.begin(), ss_header_host.begin() + host_and_port_len - 2);
   } else if (type == 0x04) {
     // parse IPv6
     holder->remote().addr_type() = AddrType::IPv6;
     // TODO: parse IPv6, temporary unsupported
     cout << holder->id() << ": unsupported address type" << endl;
+    holder->closeAll();
     return -1;
   }
   holder->remote().addr() = std::move(address);
@@ -103,12 +154,18 @@ ssize_t AcceptHandshake::onInRead(ConnHolder *holder, InConn *in) {
 
   // parse payload: [payload]
   in->strategy() = new Established(_cipher);
+  auto plain_payload = ss_header_host.subspan(host_and_port_len);
+  holder->IOBufStream().write(
+    reinterpret_cast<const ostream::char_type *>(plain_payload.data()),
+    plain_payload.size()
+  );
   delete this;
   holder->dial();
   return 0;
 }
 
-ssize_t AcceptHandshake::onInWrite(ConnHolder *holder, InConn *in) {
+// Do nothing. This won't be called in this stage
+ssize_t AcceptSSHeader::onInWrite(ConnHolder *holder, InConn *in) {
   return 0;
 }
 
@@ -120,6 +177,7 @@ ssize_t AcceptEstablished::toInWrite(ConnHolder *holder, InConn *in) {
     _cipher->encryptTo(holder->OIBufStream(), holder->OIBufStream(), holder->OISize());
   } catch (Exception &e) {
     cout << holder->id() << ": cipher encryption error in toInWrite: " << e.what() << endl;
+    holder->closeAll();
     return -1;
   }
   holder->inWrite();
@@ -131,6 +189,7 @@ ssize_t AcceptEstablished::onInRead(ConnHolder *holder, InConn *in) {
     _cipher->decryptTo(holder->IOBufStream(), holder->IOBufStream(), holder->IOSize());
   } catch (Exception &e) {
     cout << holder->id() << ": cipher decryption error in onInRead: " << e.what() << endl;
+    holder->closeAll();
     return -1;
   }
   holder->toOutWrite();

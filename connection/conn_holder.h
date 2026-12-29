@@ -94,7 +94,8 @@ inline asio::streambuf &ConnHolder::OIBuf() {
 }
 
 inline size_t ConnHolder::IOMaxRDTo() {
-  return _in_to_out_buf.max_size() - _in_to_out_buf.size();
+  // return _in_to_out_buf.max_size() - _in_to_out_buf.size();
+  return _in_to_out_buf.size() >= MAX_BUF_SIZE ? 0 : MAX_BUF_SIZE - _in_to_out_buf.size();
 }
 
 inline size_t ConnHolder::IOSize() {
@@ -102,7 +103,8 @@ inline size_t ConnHolder::IOSize() {
 }
 
 inline size_t ConnHolder::OIMaxRDTo() {
-  return _out_to_in_buf.max_size() - _out_to_in_buf.size();
+  // return _out_to_in_buf.max_size() - _out_to_in_buf.size();
+  return _out_to_in_buf.size() >= MAX_BUF_SIZE ? 0 : MAX_BUF_SIZE - _out_to_in_buf.size();
 }
 
 inline size_t ConnHolder::OISize() {

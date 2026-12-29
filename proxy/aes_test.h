@@ -7,6 +7,7 @@
 
 #include <string>
 #include <memory>
+#include <span>
 
 #include "proxy_manager/types.h"
 #include "cipher/cipher.h"
@@ -21,6 +22,7 @@ struct Dialer;
 namespace proxy::AES128 {
 using cipher_p = shared_ptr<cipher::AES::Cipher<128>>;
 class AcceptHandshake;
+class AcceptSSHeader;
 class AcceptEstablished;
 class DialHandshake;
 class DialEstablished;
@@ -28,6 +30,7 @@ class DialEstablished;
 class Acceptor : public AcceptStrategy {
 public:
   using Handshake = AcceptHandshake;
+  using SSHeader = AcceptSSHeader;
   using Established = AcceptEstablished;
 
 public:
@@ -48,6 +51,18 @@ public:
   ssize_t toInWrite(ConnHolder *holder, InConn *in) override; // encrypt before write
   ssize_t onInRead(ConnHolder *holder, InConn *in) override;  // decrypt after read
   ssize_t onInWrite(ConnHolder *holder, InConn *in) override;
+};
+
+class AcceptSSHeader : public Acceptor {
+public:
+  explicit AcceptSSHeader(cipher_p cipher);
+  ssize_t toInWrite(ConnHolder *holder, InConn *in) override; // encrypt before write
+  ssize_t onInRead(ConnHolder *holder, InConn *in) override;  // decrypt after read
+  ssize_t onInWrite(ConnHolder *holder, InConn *in) override;
+
+private:
+  asio::streambuf _plain;
+  std::iostream _plain_stream;
 };
 
 class AcceptEstablished : public Acceptor {

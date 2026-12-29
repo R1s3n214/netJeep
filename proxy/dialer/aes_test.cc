@@ -50,8 +50,12 @@ DialHandshake::DialHandshake(cipher_p cipher, ConnHolder *holder): Dialer(std::m
     ss_header[0] = 0x04;
     ss_header_len = 19;
     cout << holder->id() << ": unsupported address type for shadowsocks" << endl;
+    // todo: fix this
+    return;
   } else {
     cout << holder->id() << ": unsupported address type for shadowsocks" << endl;
+    // todo: fix this
+    return;
   }
   ss_header[ss_header_len - 2] = remote.port() >> 8;
   ss_header[ss_header_len - 1] = remote.port();
@@ -80,6 +84,7 @@ ssize_t DialHandshake::toOutWrite(ConnHolder *holder, OutConn *out) {
     _cipher->encryptTo(holder->IOBufStream(), holder->IOBufStream(), holder->IOSize() - AES::BLOCKSIZE);
   } catch (Exception &e) {
     cout << holder->id() << ": AES encryption error in toOutWrite: " << e.what() << endl;
+    holder->closeAll();
     return -1;
   }
   // current IOBufStream: [iv][ss header (encrypted)][payload (encrypted)]
@@ -93,6 +98,7 @@ ssize_t DialHandshake::onOutRead(ConnHolder *holder, OutConn *out) {
     _cipher->decryptTo(holder->OIBufStream(), holder->OIBufStream(), holder->OISize());
   } catch (Exception &e) {
     cout << holder->id() << ": AES decryption error in onOutRead: " << e.what() << endl;
+    holder->closeAll();
     return -1;
   }
   holder->toInWrite();
@@ -118,6 +124,7 @@ ssize_t DialEstablished::toOutWrite(ConnHolder *holder, OutConn *out) {
     _cipher->encryptTo(holder->IOBufStream(), holder->IOBufStream(), holder->IOSize());
   } catch (Exception &e) {
     cout << holder->id() << ": AES encryption error in toOutWrite: " << e.what() << endl;
+    holder->closeAll();
     return -1;
   }
   holder->outWrite();
@@ -129,6 +136,7 @@ ssize_t DialEstablished::onOutRead(ConnHolder *holder, OutConn *out) {
     _cipher->decryptTo(holder->OIBufStream(), holder->OIBufStream(), holder->OISize());
   } catch (Exception &e) {
     cout << holder->id() << ": AES decryption error in onOutRead: " << e.what() << endl;
+    holder->closeAll();
     return -1;
   }
   holder->toInWrite();
