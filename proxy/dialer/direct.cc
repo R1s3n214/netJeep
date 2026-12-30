@@ -17,12 +17,17 @@ ssize_t Dialer::onOutWrite(ConnHolder *holder, OutConn *out) {
 }
 
 void Dialer::init() {
-  if (_self == nullptr)
+  if (_self == nullptr) {
     _self = new Dialer;
+  }
 }
 
-proxy::DialStrategy *Dialer::startStat() {
-  return _self;
+proxy::DialStrategyPtr Dialer::startStat() {
+  return DialStrategyPtr(_self);
+}
+
+// do nothing
+void Dialer::destroy() noexcept {
 }
 
 dialCoreBuilder proxy::Direct::dialBuilderFromConfig(Config::Dialer &d) {

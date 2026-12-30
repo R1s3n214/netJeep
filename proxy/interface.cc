@@ -15,7 +15,8 @@ ssize_t AcceptStrategy::toInWrite(ConnHolder *holder, InConn *in) {
   return 0;
 }
 
-void AcceptStrategy::stop() {
+void AcceptStrategy::destroy() noexcept {
+  delete this;
 }
 
 ssize_t DialStrategy::toOutRead(ConnHolder *holder, OutConn *out) {
@@ -28,5 +29,6 @@ ssize_t DialStrategy::toOutWrite(ConnHolder *holder, OutConn *out) {
   return 0;
 }
 
-void DialStrategy::stop() {
+void DialStrategy::destroy() noexcept {
+  delete this;
 }

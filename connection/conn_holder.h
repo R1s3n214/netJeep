@@ -27,7 +27,7 @@
 class ConnHolder : public enable_shared_from_this<ConnHolder> {
 public:
   ConnHolder(asio::io_context &ctx, in_p in, long long id);
-  ~ConnHolder();
+  ~ConnHolder() = default;
 
   void start();
   void toInRead();

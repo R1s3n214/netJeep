@@ -4,9 +4,10 @@
 #include <functional>
 
 #include "common/types.h"
+#include "proxy/interface.h"
 
 using acceptFunc = std::function<void()>;
-using dialCore = std::pair<proxy::DialStrategy *, NetAddress *>;
+using dialCore = std::pair<proxy::DialStrategyPtr, NetAddress *>;
 using dialCoreBuilder = std::function<dialCore(ConnHolder *)>;
 
 #endif

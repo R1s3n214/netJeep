@@ -35,13 +35,14 @@ public:
 
 public:
   explicit Acceptor(cipher_p cipher);
-  virtual ~Acceptor() = default;
 
-  void stop() override;
-
-  static AcceptStrategy *startStat(cipher_p cipher);
+  static AcceptStrategyPtr startStat(cipher_p cipher);
 
 protected:
+  ~Acceptor() override = default;
+
+  void destroy() noexcept override;
+
   cipher_p _cipher;
 };
 
@@ -80,13 +81,14 @@ public:
 
 public:
   explicit Dialer(cipher_p cipher);
-  virtual ~Dialer() = default;
 
-  void stop() override;
-
-  static DialStrategy *startStat(const char *passwd, ConnHolder *holder);
+  static DialStrategyPtr startStat(const char *passwd, ConnHolder *holder);
 
 protected:
+  ~Dialer() override = default;
+
+  void destroy() noexcept override;
+
   cipher_p _cipher;
 };
 

@@ -23,8 +23,7 @@ class DialStrategy;
 
 class NetAddress;
 
-constexpr ssize_t
-MAX_BUF_SIZE = 2048;
+constexpr ssize_t MAX_BUF_SIZE = 2048;
 
 using holder_p = std::shared_ptr<ConnHolder>;
 

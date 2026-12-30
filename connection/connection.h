@@ -1,7 +1,7 @@
 #ifndef NETJEEP_CONNECTION_H
 #define NETJEEP_CONNECTION_H
 
-#include "asio.hpp"
+#include <memory>
 
 #include "common/net.h"
 #include "proxy_manager/types.h"
@@ -20,8 +20,8 @@ using namespace asio;
  */
 class InConn {
 public:
-  InConn(ConnHolder *holder, proxy::AcceptStrategy *strategy)
-    : _holder(holder), _strategy(strategy) {
+  InConn(ConnHolder *holder, proxy::AcceptStrategyPtr strategy)
+    : _holder(holder), _strategy(std::move(strategy)) {
   }
 
   virtual ~InConn() = default;
@@ -32,13 +32,13 @@ public:
   virtual void inWrite(holder_p holder) = 0;
 
   ConnHolder *&holder();
-  proxy::AcceptStrategy *&strategy();
+  proxy::AcceptStrategyPtr &strategy();
 
   virtual void closeMe(CloseType type) = 0;
 
 protected:
   ConnHolder *_holder;
-  proxy::AcceptStrategy *_strategy;
+  proxy::AcceptStrategyPtr _strategy;
 };
 
 /**
@@ -53,7 +53,7 @@ protected:
 class OutConn {
 public:
   OutConn(ConnHolder *holder, dialCore core)
-    : _holder(holder), _strategy(core.first), _dial(*core.second) {
+    : _holder(holder), _strategy(std::move(core.first)), _dial(*core.second) {
   }
 
   virtual ~OutConn() = default;
@@ -64,14 +64,14 @@ public:
   virtual void outWrite(holder_p holder) = 0;
 
   ConnHolder *&holder();
-  proxy::DialStrategy *&strategy();
+  proxy::DialStrategyPtr &strategy();
 
   virtual void closeMe(CloseType type) = 0;
   virtual void dial(holder_p holder) = 0;
 
 protected:
   ConnHolder *_holder;
-  proxy::DialStrategy *_strategy;
+  proxy::DialStrategyPtr _strategy;
   NetAddress _dial;
 };
 
@@ -80,7 +80,7 @@ inline ConnHolder *&InConn::holder() {
   return _holder;
 }
 
-inline proxy::AcceptStrategy *&InConn::strategy() {
+inline proxy::AcceptStrategyPtr &InConn::strategy() {
   return _strategy;
 }
 
@@ -88,7 +88,7 @@ inline ConnHolder *&OutConn::holder() {
   return _holder;
 }
 
-inline proxy::DialStrategy *&OutConn::strategy() {
+inline proxy::DialStrategyPtr &OutConn::strategy() {
   return _strategy;
 }
 

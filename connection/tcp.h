@@ -12,7 +12,7 @@ class ConnHolder;
  */
 class TCPIn : public InConn {
 public:
-  TCPIn(tcp_sock_p p, ConnHolder *holder, proxy::AcceptStrategy *strategy);
+  TCPIn(tcp_sock_p p, ConnHolder *holder, proxy::AcceptStrategyPtr strategy);
 
   void toInRead(holder_p holder) override;
   void toInWrite(holder_p holder) override;

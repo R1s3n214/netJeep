@@ -7,8 +7,8 @@
 
 using namespace std;
 
-TCPIn::TCPIn(tcp_sock_p p, ConnHolder *holder, proxy::AcceptStrategy *strategy)
-  : _in_sock(std::move(p)), InConn(holder, strategy) {
+TCPIn::TCPIn(tcp_sock_p p, ConnHolder *holder, proxy::AcceptStrategyPtr strategy)
+  : _in_sock(std::move(p)), InConn(holder, std::move(strategy)) {
 }
 
 void TCPIn::toInRead(holder_p holder) {
@@ -74,7 +74,7 @@ void TCPIn::closeMe(CloseType type) {
 
 TCPOut::TCPOut(ConnHolder *holder, dialCore core)
   : _out_sock(new tcp_sock(holder->getCtx())),
-    OutConn(holder, core), _resolver(holder->getCtx()) {
+    OutConn(holder, std::move(core)), _resolver(holder->getCtx()) {
 }
 
 void TCPOut::toOutRead(holder_p holder) {

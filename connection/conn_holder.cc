@@ -15,12 +15,6 @@ ConnHolder::ConnHolder(asio::io_context &ctx, in_p in, long long id)
     _in->holder() = this;
 }
 
-ConnHolder::~ConnHolder() {
-  _in->strategy()->stop();
-  if (_out)
-    _out->strategy()->stop();
-}
-
 void ConnHolder::toInRead() {
   _in->toInRead(shared_from_this());
 }

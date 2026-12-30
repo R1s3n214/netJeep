@@ -9,6 +9,8 @@
 class ConnHolder;
 
 namespace proxy {
+struct StrategyDeleter;
+
 /**
  * @brief AcceptStrategy parses out necessary information for DialStrategy.
  *
@@ -64,7 +66,11 @@ public:
    */
   virtual ssize_t onInWrite(ConnHolder *holder, InConn *in) = 0;
 
-  virtual void stop();
+protected:
+  virtual ~AcceptStrategy() = default;
+  virtual void destroy() noexcept = 0;
+
+  friend struct StrategyDeleter;
 };
 
 /**
@@ -120,8 +126,24 @@ public:
    */
   virtual ssize_t onOutWrite(ConnHolder *holder, OutConn *out) = 0;
 
-  virtual void stop();
+protected:
+  virtual ~DialStrategy() = default;
+  virtual void destroy() noexcept = 0;
+
+  friend struct StrategyDeleter;
 };
+
+struct StrategyDeleter {
+  template<typename T>
+  void operator()(T *ptr) const noexcept {
+    if (ptr) {
+      ptr->destroy();
+    }
+  }
+};
+
+using AcceptStrategyPtr = std::unique_ptr<AcceptStrategy, StrategyDeleter>;
+using DialStrategyPtr = std::unique_ptr<DialStrategy, StrategyDeleter>;
 }
 
 #endif

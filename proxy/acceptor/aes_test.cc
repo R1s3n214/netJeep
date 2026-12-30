@@ -12,12 +12,12 @@ using namespace proxy::AES128;
 Acceptor::Acceptor(cipher_p cipher): _cipher(std::move(cipher)) {
 }
 
-void Acceptor::stop() {
-  delete this;
+proxy::AcceptStrategyPtr Acceptor::startStat(cipher_p cipher) {
+  return AcceptStrategyPtr(new Handshake(std::move(cipher)));
 }
 
-proxy::AcceptStrategy *Acceptor::startStat(cipher_p cipher) {
-  return new Handshake(std::move(cipher));
+void Acceptor::destroy() noexcept {
+  AcceptStrategy::destroy();
 }
 
 AcceptHandshake::AcceptHandshake(cipher_p cipher): Acceptor(std::move(cipher)) {
@@ -42,8 +42,8 @@ ssize_t AcceptHandshake::onInRead(ConnHolder *holder, InConn *in) {
   }
   _cipher->flushCipher();
 
-  in->strategy() = new SSHeader(_cipher);
-  delete this;
+  // in->strategy() = std::make_unique<SSHeader>(_cipher);
+  in->strategy() = AcceptStrategyPtr(new SSHeader(_cipher));
   if (holder->IOBuf().size() > 0) {
     in->strategy()->onInRead(holder, in);
   } else {
@@ -153,13 +153,12 @@ ssize_t AcceptSSHeader::onInRead(ConnHolder *holder, InConn *in) {
   holder->remote().conn_type() = ConnType::TCP;
 
   // parse payload: [payload]
-  in->strategy() = new Established(_cipher);
   auto plain_payload = ss_header_host.subspan(host_and_port_len);
   holder->IOBufStream().write(
     reinterpret_cast<const ostream::char_type *>(plain_payload.data()),
     plain_payload.size()
   );
-  delete this;
+  in->strategy() = AcceptStrategyPtr(new Established(_cipher));
   holder->dial();
   return 0;
 }

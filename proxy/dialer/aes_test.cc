@@ -1,5 +1,6 @@
 #include "proxy/aes_test.h"
 
+#include <memory>
 #include <utility>
 #include <charconv>
 
@@ -14,13 +15,13 @@ using namespace proxy::AES128;
 Dialer::Dialer(cipher_p cipher): _cipher(std::move(cipher)) {
 }
 
-void Dialer::stop() {
-  delete this;
+proxy::DialStrategyPtr Dialer::startStat(const char *passwd, ConnHolder *holder) {
+  cipher_p c(new cipher::AES::Cipher < 128 > (passwd));
+  return DialStrategyPtr(new Handshake(std::move(c), holder));
 }
 
-proxy::DialStrategy *Dialer::startStat(const char *passwd, ConnHolder *holder) {
-  cipher_p c(new cipher::AES::Cipher < 128 > (passwd));
-  return new Handshake(std::move(c), holder);
+void Dialer::destroy() noexcept {
+  DialStrategy::destroy();
 }
 
 DialHandshake::DialHandshake(cipher_p cipher, ConnHolder *holder): Dialer(std::move(cipher)) {
@@ -109,8 +110,7 @@ ssize_t DialHandshake::onOutWrite(ConnHolder *holder, OutConn *out) {
   if (holder->IOBuf().size() != 0) {
     holder->outWrite();
   } else {
-    out->strategy() = new Established(_cipher, holder);
-    delete this;
+    out->strategy() = DialStrategyPtr(new Established(_cipher, holder));
     holder->toInRead();
   }
   return 0;

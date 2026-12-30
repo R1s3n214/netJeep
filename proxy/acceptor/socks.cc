@@ -22,8 +22,11 @@ void Acceptor::init() {
   Established::init();
 }
 
-proxy::AcceptStrategy *Acceptor::startStat() {
-  return Negotiation::instance();
+proxy::AcceptStrategyPtr Acceptor::startStat() {
+  return AcceptStrategyPtr(Negotiation::instance());
+}
+
+void Acceptor::destroy() noexcept {
 }
 
 ssize_t Negotiation::onInRead(ConnHolder *holder, InConn *in) {
@@ -65,7 +68,7 @@ ssize_t Negotiation::onInWrite(ConnHolder *holder, InConn *in) {
   if (holder->OIBuf().size() != 0) {
     holder->inWrite();
   } else {
-    in->strategy() = ReqParse::instance();
+    in->strategy() = AcceptStrategyPtr(ReqParse::instance());
     if (holder->IOSize() > 0) {
       in->strategy()->onInRead(holder, in);
     } else {
@@ -170,7 +173,7 @@ ssize_t ReqParse::onInWrite(ConnHolder *holder, InConn *in) {
   if (holder->OIBuf().size() != 0) {
     holder->inWrite();
   } else {
-    in->strategy() = Established::instance();
+    in->strategy() = AcceptStrategyPtr(Established::instance());
     holder->dial();
   }
   return 0;

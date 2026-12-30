@@ -12,6 +12,7 @@ class ConnHolder;
 
 class Router {
 public:
+  virtual ~Router() = default;
   virtual out_p pickRoute(ConnHolder *holder, NetAddress &remote) = 0;
 };
 

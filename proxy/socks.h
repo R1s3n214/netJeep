@@ -27,7 +27,10 @@ public:
   ssize_t onInWrite(ConnHolder *holder, InConn *in) override = 0;
 
   static void init();
-  static AcceptStrategy *startStat();
+  static AcceptStrategyPtr startStat();
+
+protected:
+  void destroy() noexcept override;
 };
 
 class Negotiation : public Acceptor {

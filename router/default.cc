@@ -8,9 +8,10 @@ out_p DefaultRouter::pickRoute(ConnHolder *holder, NetAddress &remote) {
   auto type = remote.conn_type();
   if (type == ConnType::TCP) {
     auto core = DialerManager::getDefaultDialerForHolder(holder);
-    if (core.second == nullptr)
+    if (core.second == nullptr) {
       core.second = &remote;
-    return make_shared<TCPOut>(holder, core);
+    }
+    return make_shared<TCPOut>(holder, std::move(core));
   } else if (type == ConnType::UDP) {
     // TODO: UDP implementation
   }
