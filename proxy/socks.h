@@ -26,7 +26,6 @@ public:
   ssize_t onInRead(ConnHolder *holder, InConn *in) override = 0;
   ssize_t onInWrite(ConnHolder *holder, InConn *in) override = 0;
 
-  static void init();
   static AcceptStrategyPtr startStat();
 
 protected:
@@ -37,36 +36,30 @@ class Negotiation : public Acceptor {
 public:
   ssize_t onInRead(ConnHolder *holder, InConn *in) override;
   ssize_t onInWrite(ConnHolder *holder, InConn *in) override;
-  static void init();
-  static AcceptStrategy *instance();
+  static AcceptStrategyPtr instance();
 
 private:
   Negotiation() = default;
-  static AcceptStrategy *_self;
 };
 
 class ReqParse : public Acceptor {
 public:
   ssize_t onInRead(ConnHolder *holder, InConn *in) override;
   ssize_t onInWrite(ConnHolder *holder, InConn *in) override;
-  static void init();
-  static AcceptStrategy *instance();
+  static AcceptStrategyPtr instance();
 
 private:
   ReqParse() = default;
-  static AcceptStrategy *_self;
 };
 
 class Established : public Acceptor {
 public:
   ssize_t onInRead(ConnHolder *holder, InConn *in) override;
   ssize_t onInWrite(ConnHolder *holder, InConn *in) override;
-  static void init();
-  static AcceptStrategy *instance();
+  static AcceptStrategyPtr instance();
 
 private:
   Established() = default;
-  static AcceptStrategy *_self;
 };
 
 void acceptTCP(asio::ip::tcp::acceptor * ac, asio::io_context & ctx);

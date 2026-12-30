@@ -12,18 +12,8 @@
 
 using namespace proxy::Socks;
 
-proxy::AcceptStrategy *Negotiation::_self;
-proxy::AcceptStrategy *ReqParse::_self;
-proxy::AcceptStrategy *Established::_self;
-
-void Acceptor::init() {
-  Negotiation::init();
-  ReqParse::init();
-  Established::init();
-}
-
 proxy::AcceptStrategyPtr Acceptor::startStat() {
-  return AcceptStrategyPtr(Negotiation::instance());
+  return Negotiation::instance();
 }
 
 void Acceptor::destroy() noexcept {
@@ -68,7 +58,7 @@ ssize_t Negotiation::onInWrite(ConnHolder *holder, InConn *in) {
   if (holder->OIBuf().size() != 0) {
     holder->inWrite();
   } else {
-    in->strategy() = AcceptStrategyPtr(ReqParse::instance());
+    in->strategy() = ReqParse::instance();
     if (holder->IOSize() > 0) {
       in->strategy()->onInRead(holder, in);
     } else {
@@ -78,13 +68,9 @@ ssize_t Negotiation::onInWrite(ConnHolder *holder, InConn *in) {
   return 0;
 }
 
-void Negotiation::init() {
-  if (_self == nullptr)
-    _self = new Negotiation();
-}
-
-proxy::AcceptStrategy *Negotiation::instance() {
-  return _self;
+proxy::AcceptStrategyPtr Negotiation::instance() {
+  static Negotiation inst;
+  return AcceptStrategyPtr(&inst);
 }
 
 ssize_t ReqParse::onInRead(ConnHolder *holder, InConn *in) {
@@ -173,19 +159,15 @@ ssize_t ReqParse::onInWrite(ConnHolder *holder, InConn *in) {
   if (holder->OIBuf().size() != 0) {
     holder->inWrite();
   } else {
-    in->strategy() = AcceptStrategyPtr(Established::instance());
+    in->strategy() = Established::instance();
     holder->dial();
   }
   return 0;
 }
 
-void ReqParse::init() {
-  if (_self == nullptr)
-    _self = new ReqParse();
-}
-
-proxy::AcceptStrategy *ReqParse::instance() {
-  return _self;
+proxy::AcceptStrategyPtr ReqParse::instance() {
+  static ReqParse inst;
+  return AcceptStrategyPtr(&inst);
 }
 
 ssize_t Established::onInRead(ConnHolder *holder, InConn *in) {
@@ -198,13 +180,9 @@ ssize_t Established::onInWrite(ConnHolder *holder, InConn *in) {
   return 0;
 }
 
-void Established::init() {
-  if (_self == nullptr)
-    _self = new Established();
-}
-
-proxy::AcceptStrategy *Established::instance() {
-  return _self;
+proxy::AcceptStrategyPtr Established::instance() {
+  static Established inst;
+  return AcceptStrategyPtr(&inst);
 }
 
 void proxy::Socks::acceptTCP(asio::ip::tcp::acceptor *ac, asio::io_context &ctx) {
@@ -221,7 +199,6 @@ void proxy::Socks::acceptTCP(asio::ip::tcp::acceptor *ac, asio::io_context &ctx)
 }
 
 acceptFunc proxy::Socks::acceptFuncFromConfig(io_context &ctx, Config::Acceptor &a) {
-  Acceptor::init();
   if (a.protocol != "socks" || a.detail == nullptr)
     return nullptr;
   auto address = a.detail->address;

@@ -4,8 +4,6 @@
 
 using namespace proxy::Direct;
 
-proxy::DialStrategy *Dialer::_self;
-
 ssize_t Dialer::onOutRead(ConnHolder *holder, OutConn *out) {
   holder->toInWrite();
   return 0;
@@ -16,14 +14,9 @@ ssize_t Dialer::onOutWrite(ConnHolder *holder, OutConn *out) {
   return 0;
 }
 
-void Dialer::init() {
-  if (_self == nullptr) {
-    _self = new Dialer;
-  }
-}
-
 proxy::DialStrategyPtr Dialer::startStat() {
-  return DialStrategyPtr(_self);
+  static Dialer inst;
+  return DialStrategyPtr(&inst);
 }
 
 // do nothing
@@ -31,7 +24,6 @@ void Dialer::destroy() noexcept {
 }
 
 dialCoreBuilder proxy::Direct::dialBuilderFromConfig(Config::Dialer &d) {
-  Dialer::init();
   return [](ConnHolder *holder) -> dialCore {
     return {Dialer::startStat(), nullptr};
   };

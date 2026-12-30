@@ -19,15 +19,11 @@ class Dialer : public DialStrategy {
 public:
   ssize_t onOutRead(ConnHolder *holder, OutConn *out) override;
   ssize_t onOutWrite(ConnHolder *holder, OutConn *out) override;
-  static void init();
   static DialStrategyPtr startStat();
 
 protected:
   ~Dialer() override = default;
   void destroy() noexcept override;
-
-private:
-  static DialStrategy *_self;
 };
 
 dialCoreBuilder dialBuilderFromConfig(Config::Dialer &d);
