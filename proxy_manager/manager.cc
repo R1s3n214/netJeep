@@ -15,7 +15,7 @@
 using namespace std;
 using namespace asio;
 
-extern Config::Config *global_config;
+extern Config::Config global_config;
 
 asio::io_context *AcceptorManager::_ctx = new io_context;
 vector<acceptFunc> AcceptorManager::_acceptor_holder;
@@ -24,7 +24,7 @@ dialCoreBuilder DialerManager::_default_builder;
 
 void AcceptorManager::init() {
   try {
-    for (Config::Acceptor &ac: global_config->acceptors) {
+    for (Config::Acceptor &ac: global_config.acceptors) {
       if (ac.protocol == "socks")
         addAcceptable(ac.tag, proxy::Socks::acceptFuncFromConfig(*_ctx, ac));
       if (ac.protocol == "aes_128_cfb_test")
@@ -60,13 +60,13 @@ void AcceptorManager::acceptAll() {
 
 void DialerManager::init() {
   try {
-    for (Config::Dialer &d: global_config->dialers) {
+    for (Config::Dialer &d: global_config.dialers) {
       if (d.protocol == "direct")
         addDialerBuilder(d.tag, proxy::Direct::dialBuilderFromConfig(d));
       if (d.protocol == "aes_128_cfb_test")
         addDialerBuilder(d.tag, proxy::AES128::dialBuilderFromConfig(d));
     }
-    _default_builder = _tagged_dialer[global_config->dialers[0].tag];
+    _default_builder = _tagged_dialer[global_config.dialers[0].tag];
   } catch (exception &e) {
     cerr << "init config file error: in dialers" << endl;
     cerr << e.what() << endl;

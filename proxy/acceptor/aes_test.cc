@@ -1,6 +1,9 @@
 #include "proxy/aes_test.h"
 
 #include <utility>
+#include <string_view>
+
+#include "glaze/glaze.hpp"
 
 #include "connection/protocol.h"
 #include "connection/connection.h"
@@ -200,28 +203,30 @@ ssize_t AcceptEstablished::onInWrite(ConnHolder *holder, InConn *in) {
   return 0;
 }
 
-void proxy::AES128::acceptTCP(asio::ip::tcp::acceptor *ac, asio::io_context &ctx, const char *passwd) {
+void proxy::AES128::acceptTCP(asio::ip::tcp::acceptor *ac, asio::io_context &ctx, std::string passwd) {
   tcp_sock_p sp(new tcp_sock(ctx));
-  ac->async_accept(*sp, [sp, ac, &ctx, passwd](const error_code err) {
+  ac->async_accept(*sp, [sp, ac, &ctx, passwd = std::move(passwd)](const error_code err) mutable {
     if (!err) {
       std::make_shared<ConnHolder>(
         ctx, make_shared<TCPIn>(
-          sp, nullptr, Acceptor::startStat(make_shared<cipher::AES::Cipher<128>>(passwd))
+          sp, nullptr, Acceptor::startStat(make_shared<cipher::AES::Cipher<128>>(passwd.c_str()))
         ),
         0
       )->start();
     }
-    acceptTCP(ac, ctx, passwd);
+    acceptTCP(ac, ctx, std::move(passwd));
   });
 }
 
 acceptFunc proxy::AES128::acceptFuncFromConfig(io_context &ctx, Config::Acceptor &a) {
-  if (a.protocol != "aes_128_cfb_test" || a.detail == nullptr)
+  if (a.protocol != "aes_128_cfb_test" || !a.detail.has_value()) {
     return nullptr;
-  auto address = a.detail->address;
-  auto port = a.detail->port;
+  }
+  auto detail = Config::parseDetail<Config::AESDetail>(a.detail);
+  auto address = detail.address;
+  auto port = detail.port;
   auto ac = new ip::tcp::acceptor(ctx, ip::tcp::endpoint(ip::make_address(address), port));
-  return [ac, &ctx, a]() {
-    acceptTCP(ac, ctx, a.detail->password.c_str());
+  return [ac, &ctx, pwd = std::move(detail.password)]() {
+    acceptTCP(ac, ctx, pwd);
   };
 }

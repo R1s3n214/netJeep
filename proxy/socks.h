@@ -66,4 +66,11 @@ void acceptTCP(asio::ip::tcp::acceptor * ac, asio::io_context & ctx);
 acceptFunc acceptFuncFromConfig(asio::io_context & ctx, Config::Acceptor & a);
 }
 
+namespace Config {
+struct SocksConfig {
+  std::string address;
+  uint16_t port{};
+};
+}
+
 #endif

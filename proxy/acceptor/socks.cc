@@ -4,6 +4,8 @@
 #include <span>
 #include <algorithm>
 
+#include "glaze/glaze.hpp"
+
 #include "connection/conn_holder.h"
 #include "connection/connection.h"
 #include "connection/protocol.h"
@@ -199,10 +201,12 @@ void proxy::Socks::acceptTCP(asio::ip::tcp::acceptor *ac, asio::io_context &ctx)
 }
 
 acceptFunc proxy::Socks::acceptFuncFromConfig(io_context &ctx, Config::Acceptor &a) {
-  if (a.protocol != "socks" || a.detail == nullptr)
+  if (a.protocol != "socks" || !a.detail.has_value()) {
     return nullptr;
-  auto address = a.detail->address;
-  auto port = a.detail->port;
+  }
+  auto detail = Config::parseDetail<Config::SocksConfig>(a.detail);
+  auto address = detail.address;
+  auto port = detail.port;
   auto ac = new ip::tcp::acceptor(ctx, ip::tcp::endpoint(ip::make_address(address), port));
   return [ac, &ctx]() {
     acceptTCP(ac, ctx);

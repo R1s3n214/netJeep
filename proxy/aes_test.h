@@ -82,7 +82,7 @@ public:
 public:
   explicit Dialer(cipher_p cipher);
 
-  static DialStrategyPtr startStat(const char *passwd, ConnHolder *holder);
+  static DialStrategyPtr startStat(const std::string &passwd, ConnHolder *holder);
 
 protected:
   ~Dialer() override = default;
@@ -108,9 +108,18 @@ public:
   ssize_t onOutWrite(ConnHolder *holder, OutConn *out) override;
 };
 
-void acceptTCP(asio::ip::tcp::acceptor *ac, asio::io_context &ctx, const char *passwd);
+void acceptTCP(asio::ip::tcp::acceptor *ac, asio::io_context &ctx, std::string passwd);
 acceptFunc acceptFuncFromConfig(asio::io_context &ctx, Config::Acceptor &a);
 dialCoreBuilder dialBuilderFromConfig(Config::Dialer &d);
+}
+
+namespace Config {
+struct AESDetail {
+  std::string address;
+  std::optional<std::string> type;
+  std::string password;
+  uint16_t port{};
+};
 }
 
 #endif

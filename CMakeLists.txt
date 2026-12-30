@@ -24,18 +24,19 @@ endif ()
 find_package(Threads REQUIRED)
 
 # ---------------------------------------------------------------------------
-# nlohmann_json (header-only)
+# glaze (header-only)
 # ---------------------------------------------------------------------------
 if (NOT NETJEEP_FETCH_DEPS)
-    find_package(nlohmann_json 3.10 CONFIG QUIET)
+    find_package(glaze CONFIG QUIET)
 endif ()
-if (NOT TARGET nlohmann_json::nlohmann_json)
-    message(STATUS "nlohmann_json: downloading")
+if (NOT TARGET glaze::glaze)
+    message(STATUS "glaze: downloading")
+    set(glaze_DEVELOPER_MODE OFF CACHE BOOL "" FORCE)
     FetchContent_Declare(
-            nlohmann_json
-            URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+            glaze
+            URL https://github.com/stephenberry/glaze/archive/refs/tags/v9.1.0.tar.gz
     )
-    FetchContent_MakeAvailable(nlohmann_json)
+    FetchContent_MakeAvailable(glaze)
 endif ()
 
 # ---------------------------------------------------------------------------
@@ -126,7 +127,7 @@ target_link_libraries(netjeep_core PUBLIC
         netjeep_options
         netjeep_asio
         netjeep_cryptopp
-        nlohmann_json::nlohmann_json
+        glaze::glaze
 )
 
 add_executable(netJeep main.cc)

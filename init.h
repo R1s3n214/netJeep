@@ -8,13 +8,14 @@
 
 asio::io_context global_ctx;
 const char *global_config_path;
-Config::Config *global_config;
+Config::Config global_config;
 
 void init() {
   try {
     global_config = Config::loadConfig(global_config_path);
   } catch (const std::exception &e) {
     std::cerr << "config file format error" << std::endl;
+    std::cerr << e.what() << std::endl;
     exit(1);
   }
   AcceptorManager::initWithContext(global_ctx);

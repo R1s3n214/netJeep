@@ -11,9 +11,9 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            deps: sudo apt-get update && sudo apt-get install -y ninja-build libcrypto++-dev libasio-dev nlohmann-json3-dev
+            deps: sudo apt-get update && sudo apt-get install -y ninja-build libcrypto++-dev libasio-dev
           - os: macos-latest
-            deps: brew install ninja cryptopp asio nlohmann-json
+            deps: brew install ninja cryptopp asio
           - os: windows-latest
             deps: echo "dependencies are downloaded and built by CMake"
     runs-on: ${{ matrix.os }}

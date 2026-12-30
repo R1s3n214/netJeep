@@ -5,7 +5,6 @@
       "protocol": "socks",
       "detail": {
         "address": "127.0.0.1",
-        "type": "IPv4",
         "port": 8888
       }
     },

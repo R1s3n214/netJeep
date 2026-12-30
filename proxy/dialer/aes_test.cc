@@ -15,8 +15,8 @@ using namespace proxy::AES128;
 Dialer::Dialer(cipher_p cipher): _cipher(std::move(cipher)) {
 }
 
-proxy::DialStrategyPtr Dialer::startStat(const char *passwd, ConnHolder *holder) {
-  cipher_p c(new cipher::AES::Cipher < 128 > (passwd));
+proxy::DialStrategyPtr Dialer::startStat(const std::string &passwd, ConnHolder *holder) {
+  cipher_p c(new cipher::AES::Cipher<128>(passwd.c_str()));
   return DialStrategyPtr(new Handshake(std::move(c), holder));
 }
 
@@ -149,13 +149,23 @@ ssize_t DialEstablished::onOutWrite(ConnHolder *holder, OutConn *out) {
 }
 
 dialCoreBuilder proxy::AES128::dialBuilderFromConfig(Config::Dialer &d) {
-  auto passwd = d.detail->password.c_str();
+  auto detail = Config::parseDetail<Config::AESDetail>(d.detail);
   auto n = new NetAddress;
-  n->addr() = d.detail->address;
-  n->port() = d.detail->port;
+  n->addr() = detail.address;
+  n->port() = detail.port;
   n->conn_type() = ConnType::TCP;
-  n->addr_type() = d.detail->type == "domain" ? AddrType::Domain : AddrType::IPv4;
-  return [n, passwd](ConnHolder *holder) -> dialCore {
+  const auto addr_type = detail.type.value_or("domain");
+  if (addr_type == "domain") {
+    n->addr_type() = AddrType::Domain;
+  } else if (addr_type == "IPv4") {
+    n->addr_type() = AddrType::IPv4;
+  } else if (addr_type == "IPv6") {
+    n->addr_type() = AddrType::IPv6;
+  } else {
+    delete n;
+    throw std::runtime_error("unsupported address type in aes dialer: " + addr_type);
+  }
+  return [n, passwd = std::move(detail.password)](ConnHolder *holder) -> dialCore {
     return {Dialer::startStat(passwd, holder), n};
   };
 }
