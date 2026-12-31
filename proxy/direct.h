@@ -26,7 +26,7 @@ protected:
   void destroy() noexcept override;
 };
 
-dialCoreBuilder dialBuilderFromConfig(Config::Dialer &d);
+dialCoreBuilder dialBuilderFromConfig(const Config::Dialer &d);
 }
 
 #endif

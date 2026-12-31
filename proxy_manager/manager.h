@@ -4,6 +4,7 @@
 #include <vector>
 #include <unordered_map>
 #include <utility>
+#include <system_error>
 
 #include "types.h"
 
@@ -15,31 +16,38 @@ class io_context;
 
 class AcceptorManager {
 public:
-  AcceptorManager() = delete;
-  static void init();
-  static void initWithContext(asio::io_context &ctx);
+  explicit AcceptorManager(asio::io_context &ctx);
+  void init();
 
-  static void addAcceptable(const string &tag, acceptFunc ac);
-  static AcceptorManager *getAcceptor();
-  static void acceptAll();
+  void addAcceptable(const string &tag, acceptFunc ac);
+  AcceptorManager *getAcceptor();
+  void acceptAll();
+
+  std::error_code registerProtocol(const std::string &name, AcceptorFactory factory);
 
 private:
-  static asio::io_context *_ctx;
-  static vector<acceptFunc> _acceptor_holder;
+  asio::io_context *_ctx;
+  vector<acceptFunc> _acceptor_holder;
+  unordered_map<std::string, AcceptorFactory> _factories;
 };
 
 class DialerManager {
 public:
-  DialerManager() = delete;
-  static void init();
+  explicit DialerManager();
+  void init();
 
-  static void addDialerBuilder(string tag, dialCoreBuilder builder);
-  static dialCore getDialCoreForHolder(const string &tag, ConnHolder *holder);
-  static dialCore getDefaultDialerForHolder(ConnHolder *holder);
+  void addDialerBuilder(string tag, dialCoreBuilder builder);
+  dialCore getDialCoreForHolder(const string &tag, ConnHolder *holder);
+  dialCore getDefaultDialerForHolder(ConnHolder *holder);
+
+  std::error_code registerProtocol(const std::string &name, DialerFactory factory);
 
 private:
-  static unordered_map<string, dialCoreBuilder> _tagged_dialer;
-  static dialCoreBuilder _default_builder;
+  unordered_map<string, dialCoreBuilder> _tagged_dialer;
+  dialCoreBuilder _default_builder;
+  unordered_map<std::string, DialerFactory> _factories;
 };
+
+inline DialerManager *global_dialer_manager;
 
 #endif

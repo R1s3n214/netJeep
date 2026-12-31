@@ -9,6 +9,10 @@
 
 #include "common/net.h"
 #include "common/types.h"
+#include "proxy_manager/types.h"
+
+class AcceptorManager;
+class DialerManager;
 
 /**
  * @brief ConnHolder holds connection for in and out socket.
@@ -51,6 +55,7 @@ public:
   asio::io_context &getCtx();
   long long id();
   NetAddress &remote();
+  dialCore defaultDialer();
 
   void dial();
   void closeIn(CloseType type);

@@ -5,12 +5,12 @@
 
 #include "config/config.h"
 #include "proxy_manager/manager.h"
+#include "proxy/registry.h"
 
-asio::io_context global_ctx;
 const char *global_config_path;
 Config::Config global_config;
 
-void init() {
+void init(AcceptorManager &am, DialerManager &dm) {
   try {
     global_config = Config::loadConfig(global_config_path);
   } catch (const std::exception &e) {
@@ -18,8 +18,9 @@ void init() {
     std::cerr << e.what() << std::endl;
     exit(1);
   }
-  AcceptorManager::initWithContext(global_ctx);
-  DialerManager::init();
+  proxy::registerBuiltinProtocol(am, dm);
+  am.init();
+  dm.init();
 }
 
 static int f = []() {

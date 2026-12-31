@@ -62,8 +62,8 @@ private:
   Established() = default;
 };
 
-void acceptTCP(asio::ip::tcp::acceptor * ac, asio::io_context & ctx);
-acceptFunc acceptFuncFromConfig(asio::io_context & ctx, Config::Acceptor & a);
+void acceptTCP(asio::ip::tcp::acceptor *ac, asio::io_context &ctx);
+acceptFunc acceptFuncFromConfig(asio::io_context &ctx, const Config::Acceptor &a);
 }
 
 namespace Config {

@@ -109,8 +109,8 @@ public:
 };
 
 void acceptTCP(asio::ip::tcp::acceptor *ac, asio::io_context &ctx, std::string passwd);
-acceptFunc acceptFuncFromConfig(asio::io_context &ctx, Config::Acceptor &a);
-dialCoreBuilder dialBuilderFromConfig(Config::Dialer &d);
+acceptFunc acceptFuncFromConfig(asio::io_context &ctx, const Config::Acceptor &a);
+dialCoreBuilder dialBuilderFromConfig(const Config::Dialer &d);
 }
 
 namespace Config {

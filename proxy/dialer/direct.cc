@@ -23,8 +23,8 @@ proxy::DialStrategyPtr Dialer::startStat() {
 void Dialer::destroy() noexcept {
 }
 
-dialCoreBuilder proxy::Direct::dialBuilderFromConfig(Config::Dialer &d) {
+dialCoreBuilder proxy::Direct::dialBuilderFromConfig(const Config::Dialer &d) {
   return [](ConnHolder *holder) -> dialCore {
-    return {Dialer::startStat(), nullptr};
+    return {Dialer::startStat(), std::nullopt};
   };
 }

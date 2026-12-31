@@ -218,7 +218,7 @@ void proxy::AES128::acceptTCP(asio::ip::tcp::acceptor *ac, asio::io_context &ctx
   });
 }
 
-acceptFunc proxy::AES128::acceptFuncFromConfig(io_context &ctx, Config::Acceptor &a) {
+acceptFunc proxy::AES128::acceptFuncFromConfig(io_context &ctx, const Config::Acceptor &a) {
   if (a.protocol != "aes_128_cfb_test" || !a.detail.has_value()) {
     return nullptr;
   }

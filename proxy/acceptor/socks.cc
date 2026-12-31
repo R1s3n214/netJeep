@@ -200,7 +200,7 @@ void proxy::Socks::acceptTCP(asio::ip::tcp::acceptor *ac, asio::io_context &ctx)
   });
 }
 
-acceptFunc proxy::Socks::acceptFuncFromConfig(io_context &ctx, Config::Acceptor &a) {
+acceptFunc proxy::Socks::acceptFuncFromConfig(io_context &ctx, const Config::Acceptor &a) {
   if (a.protocol != "socks" || !a.detail.has_value()) {
     return nullptr;
   }

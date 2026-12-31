@@ -148,21 +148,20 @@ ssize_t DialEstablished::onOutWrite(ConnHolder *holder, OutConn *out) {
   return 0;
 }
 
-dialCoreBuilder proxy::AES128::dialBuilderFromConfig(Config::Dialer &d) {
+dialCoreBuilder proxy::AES128::dialBuilderFromConfig(const Config::Dialer &d) {
   auto detail = Config::parseDetail<Config::AESDetail>(d.detail);
-  auto n = new NetAddress;
-  n->addr() = detail.address;
-  n->port() = detail.port;
-  n->conn_type() = ConnType::TCP;
+  NetAddress n;
+  n.addr() = detail.address;
+  n.port() = detail.port;
+  n.conn_type() = ConnType::TCP;
   const auto addr_type = detail.type.value_or("domain");
   if (addr_type == "domain") {
-    n->addr_type() = AddrType::Domain;
+    n.addr_type() = AddrType::Domain;
   } else if (addr_type == "IPv4") {
-    n->addr_type() = AddrType::IPv4;
+    n.addr_type() = AddrType::IPv4;
   } else if (addr_type == "IPv6") {
-    n->addr_type() = AddrType::IPv6;
+    n.addr_type() = AddrType::IPv6;
   } else {
-    delete n;
     throw std::runtime_error("unsupported address type in aes dialer: " + addr_type);
   }
   return [n, passwd = std::move(detail.password)](ConnHolder *holder) -> dialCore {
