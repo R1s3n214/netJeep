@@ -6,9 +6,17 @@
 class ConnHolder;
 class NetAddress;
 
+class DialerManager;
+
+namespace router {
 class DefaultRouter : public Router {
 public:
+  explicit DefaultRouter(DialerManager &dm);
   out_p pickRoute(ConnHolder *holder, NetAddress &remote) override;
+
+private:
+  DialerManager &_dm;
 };
+}
 
 #endif

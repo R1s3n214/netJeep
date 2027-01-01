@@ -11,8 +11,9 @@
 #include "common/types.h"
 #include "proxy_manager/types.h"
 
-class AcceptorManager;
-class DialerManager;
+namespace context {
+struct RuntimeContext;
+}
 
 /**
  * @brief ConnHolder holds connection for in and out socket.
@@ -30,7 +31,7 @@ class DialerManager;
  */
 class ConnHolder : public enable_shared_from_this<ConnHolder> {
 public:
-  ConnHolder(asio::io_context &ctx, in_p in, long long id);
+  ConnHolder(context::RuntimeContext &ctx, in_p in, long long id);
   ~ConnHolder() = default;
 
   void start();
@@ -52,10 +53,9 @@ public:
   size_t OIMaxRDTo();
   size_t OISize();
 
-  asio::io_context &getCtx();
+  context::RuntimeContext &getCtx();
   long long id();
   NetAddress &remote();
-  dialCore defaultDialer();
 
   void dial();
   void closeIn(CloseType type);
@@ -63,7 +63,7 @@ public:
   void closeAll();
 
 private:
-  asio::io_context &_ctx;
+  context::RuntimeContext &_ctx;
   long long _id;
 
   asio::streambuf _in_to_out_buf;
@@ -116,7 +116,7 @@ inline size_t ConnHolder::OISize() {
   return _out_to_in_buf.size();
 }
 
-inline asio::io_context &ConnHolder::getCtx() {
+inline context::RuntimeContext &ConnHolder::getCtx() {
   return _ctx;
 }
 

@@ -9,6 +9,7 @@
 #include "connection/connection.h"
 #include "connection/conn_holder.h"
 #include "config/config.h"
+#include "common/context.h"
 
 using namespace proxy::AES128;
 
@@ -128,7 +129,7 @@ ssize_t AcceptSSHeader::onInRead(ConnHolder *holder, InConn *in) {
   }
 
   string address;
-  uint16_t port = ((uint16_t) (ss_header_host[host_and_port_len - 2]) << 8) + (ss_header_host[host_and_port_len - 1]);
+  uint16_t port = ((uint16_t)(ss_header_host[host_and_port_len - 2]) << 8) + (ss_header_host[host_and_port_len - 1]);
   if (type == 0x01) {
     // parse IPv4
     holder->remote().addr_type() = AddrType::IPv4;
@@ -203,8 +204,8 @@ ssize_t AcceptEstablished::onInWrite(ConnHolder *holder, InConn *in) {
   return 0;
 }
 
-void proxy::AES128::acceptTCP(asio::ip::tcp::acceptor *ac, asio::io_context &ctx, std::string passwd) {
-  tcp_sock_p sp(new tcp_sock(ctx));
+void proxy::AES128::acceptTCP(asio::ip::tcp::acceptor *ac, context::RuntimeContext &ctx, std::string passwd) {
+  tcp_sock_p sp(new tcp_sock(ctx.ctx));
   ac->async_accept(*sp, [sp, ac, &ctx, passwd = std::move(passwd)](const error_code err) mutable {
     if (!err) {
       std::make_shared<ConnHolder>(
@@ -218,14 +219,14 @@ void proxy::AES128::acceptTCP(asio::ip::tcp::acceptor *ac, asio::io_context &ctx
   });
 }
 
-acceptFunc proxy::AES128::acceptFuncFromConfig(io_context &ctx, const Config::Acceptor &a) {
+acceptFunc proxy::AES128::acceptFuncFromConfig(context::RuntimeContext &ctx, const Config::Acceptor &a) {
   if (a.protocol != "aes_128_cfb_test" || !a.detail.has_value()) {
     return nullptr;
   }
   auto detail = Config::parseDetail<Config::AESDetail>(a.detail);
   auto address = detail.address;
   auto port = detail.port;
-  auto ac = new ip::tcp::acceptor(ctx, ip::tcp::endpoint(ip::make_address(address), port));
+  auto ac = new ip::tcp::acceptor(ctx.ctx, ip::tcp::endpoint(ip::make_address(address), port));
   return [ac, &ctx, pwd = std::move(detail.password)]() {
     acceptTCP(ac, ctx, pwd);
   };

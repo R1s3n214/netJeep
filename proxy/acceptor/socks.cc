@@ -11,6 +11,7 @@
 #include "connection/protocol.h"
 
 #include "config/config.h"
+#include "common/context.h"
 
 using namespace proxy::Socks;
 
@@ -187,8 +188,8 @@ proxy::AcceptStrategyPtr Established::instance() {
   return AcceptStrategyPtr(&inst);
 }
 
-void proxy::Socks::acceptTCP(asio::ip::tcp::acceptor *ac, asio::io_context &ctx) {
-  tcp_sock_p sp(new tcp_sock(ctx));
+void proxy::Socks::acceptTCP(asio::ip::tcp::acceptor *ac, context::RuntimeContext &ctx) {
+  tcp_sock_p sp(new tcp_sock(ctx.ctx));
   ac->async_accept(*sp, [sp, ac, &ctx](const error_code err) {
     if (!err) {
       std::make_shared<ConnHolder>(
@@ -200,14 +201,14 @@ void proxy::Socks::acceptTCP(asio::ip::tcp::acceptor *ac, asio::io_context &ctx)
   });
 }
 
-acceptFunc proxy::Socks::acceptFuncFromConfig(io_context &ctx, const Config::Acceptor &a) {
+acceptFunc proxy::Socks::acceptFuncFromConfig(context::RuntimeContext &ctx, const Config::Acceptor &a) {
   if (a.protocol != "socks" || !a.detail.has_value()) {
     return nullptr;
   }
   auto detail = Config::parseDetail<Config::SocksConfig>(a.detail);
   auto address = detail.address;
   auto port = detail.port;
-  auto ac = new ip::tcp::acceptor(ctx, ip::tcp::endpoint(ip::make_address(address), port));
+  auto ac = new ip::tcp::acceptor(ctx.ctx, ip::tcp::endpoint(ip::make_address(address), port));
   return [ac, &ctx]() {
     acceptTCP(ac, ctx);
   };

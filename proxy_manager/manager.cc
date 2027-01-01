@@ -10,32 +10,23 @@
 #include "connection/protocol.h"
 #include "connection/conn_holder.h"
 #include "config/config.h"
+#include "common/context.h"
 
 using namespace std;
 using namespace asio;
 
-extern Config::Config global_config;
-
-// asio::io_context *AcceptorManager::_ctx = new io_context;
-// vector<acceptFunc> AcceptorManager::_acceptor_holder;
-// unordered_map<string, dialCoreBuilder> DialerManager::_tagged_dialer;
-// dialCoreBuilder DialerManager::_default_builder;
-//
-// unordered_map<std::string, AcceptorFactory> AcceptorManager::_factories;
-// unordered_map<std::string, DialerFactory> DialerManager::_factories;
-
-AcceptorManager::AcceptorManager(asio::io_context &ctx) {
-  _ctx = &ctx;
+AcceptorManager::AcceptorManager(context::RuntimeContext &ctx, Config::Config &cfg)
+  : _ctx(ctx), _cfg(cfg) {
 }
 
 void AcceptorManager::init() {
   try {
-    for (Config::Acceptor &ac: global_config.acceptors) {
+    for (Config::Acceptor &ac: _cfg.acceptors) {
       auto h = _factories.find(ac.protocol);
       if (h == _factories.end()) {
         throw std::runtime_error("unknown protocol");
       }
-      addAcceptable(ac.tag, h->second(*_ctx, ac));
+      addAcceptable(ac.tag, h->second(_ctx, ac));
     }
   } catch (exception &e) {
     cerr << "init config file error: in acceptors" << endl;
@@ -62,25 +53,26 @@ std::error_code AcceptorManager::registerProtocol(const std::string &name, Accep
 void AcceptorManager::acceptAll() {
   for (auto &accept: _acceptor_holder)
     accept();
-  _ctx->run();
+  _ctx.ctx.run();
 }
 
-DialerManager::DialerManager() = default;
+DialerManager::DialerManager(Config::Config &cfg)
+  : _cfg(cfg) {
+}
 
 void DialerManager::init() {
-  global_dialer_manager = this;
   try {
-    for (Config::Dialer &d: global_config.dialers) {
+    for (Config::Dialer &d: _cfg.dialers) {
       auto h = _factories.find(d.protocol);
       if (h == _factories.end()) {
         throw std::runtime_error("unknown protocol");
       }
       addDialerBuilder(d.tag, h->second(d));
     }
-    if (global_config.dialers.size() == 0) {
+    if (_cfg.dialers.size() == 0) {
       throw std::runtime_error("no dialer");
     }
-    _default_builder = _tagged_dialer[global_config.dialers[0].tag];
+    _default_builder = _tagged_dialer[_cfg.dialers[0].tag];
   } catch (exception &e) {
     cerr << "init config file error: in dialers" << endl;
     cerr << e.what() << endl;

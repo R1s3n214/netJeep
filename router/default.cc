@@ -5,11 +5,15 @@
 #include "connection/protocol.h"
 #include "proxy_manager/manager.h"
 
-out_p DefaultRouter::pickRoute(ConnHolder *holder, NetAddress &remote) {
+router::DefaultRouter::DefaultRouter(DialerManager &dm)
+  : _dm(dm) {
+}
+
+out_p router::DefaultRouter::pickRoute(ConnHolder *holder, NetAddress &remote) {
   auto type = remote.conn_type();
   if (type == ConnType::TCP) {
-    // auto core = DialerManager::getDefaultDialerForHolder(holder);
-    auto core = holder->defaultDialer();
+    // auto core = holder->defaultDialer();
+    auto core = _dm.getDefaultDialerForHolder(holder);
     if (!core.second.has_value()) {
       core.second = remote;
     }

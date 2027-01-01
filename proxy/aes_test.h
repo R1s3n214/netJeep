@@ -11,12 +11,17 @@
 
 #include "proxy_manager/types.h"
 #include "cipher/cipher.h"
+#include "common/context.h"
 
 using namespace std;
 
 namespace Config {
 struct Acceptor;
 struct Dialer;
+}
+
+namespace context {
+struct RuntimeContext;
 }
 
 namespace proxy::AES128 {
@@ -108,8 +113,8 @@ public:
   ssize_t onOutWrite(ConnHolder *holder, OutConn *out) override;
 };
 
-void acceptTCP(asio::ip::tcp::acceptor *ac, asio::io_context &ctx, std::string passwd);
-acceptFunc acceptFuncFromConfig(asio::io_context &ctx, const Config::Acceptor &a);
+void acceptTCP(asio::ip::tcp::acceptor *ac, context::RuntimeContext &ctx, std::string passwd);
+acceptFunc acceptFuncFromConfig(context::RuntimeContext &ctx, const Config::Acceptor &a);
 dialCoreBuilder dialBuilderFromConfig(const Config::Dialer &d);
 }
 

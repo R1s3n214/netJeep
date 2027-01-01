@@ -4,6 +4,7 @@
 
 #include "proxy_manager/types.h"
 #include "conn_holder.h"
+#include "common/context.h"
 
 using namespace std;
 
@@ -73,8 +74,8 @@ void TCPIn::closeMe(CloseType type) {
 }
 
 TCPOut::TCPOut(ConnHolder *holder, dialCore core)
-  : _out_sock(new tcp_sock(holder->getCtx())),
-    OutConn(holder, std::move(core)), _resolver(holder->getCtx()) {
+  : _out_sock(new tcp_sock(holder->getCtx().ctx)),
+    OutConn(holder, std::move(core)), _resolver(holder->getCtx().ctx) {
 }
 
 void TCPOut::toOutRead(holder_p holder) {

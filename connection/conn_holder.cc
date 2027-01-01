@@ -2,11 +2,10 @@
 
 #include "tcp.h"
 
-#include "router/router.h"
-#include "cipher/cipher.h"
-#include "proxy_manager/manager.h"
+#include "common/context.h"
+#include "router/interface.h"
 
-ConnHolder::ConnHolder(asio::io_context &ctx, in_p in, long long id)
+ConnHolder::ConnHolder(context::RuntimeContext &ctx, in_p in, long long id)
   : _ctx(ctx), _in(std::move(in)), _id(id),
     _in_to_out_buf(MAX_BUF_SIZE + 512),
     _out_to_in_buf(MAX_BUF_SIZE + 512),
@@ -14,10 +13,6 @@ ConnHolder::ConnHolder(asio::io_context &ctx, in_p in, long long id)
     _out_to_in_stream(&_out_to_in_buf) {
   if (_in->holder() == nullptr)
     _in->holder() = this;
-}
-
-dialCore ConnHolder::defaultDialer() {
-  return global_dialer_manager->getDefaultDialerForHolder(this);
 }
 
 void ConnHolder::toInRead() {
@@ -53,7 +48,7 @@ void ConnHolder::outWrite() {
 }
 
 void ConnHolder::dial() {
-  _out = router->pickRoute(this, _remote);
+  _out = _ctx.router.pickRoute(this, _remote);
   if (_out)
     _out->dial(shared_from_this());
   // todo: err handle

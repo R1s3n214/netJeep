@@ -3,6 +3,4 @@
 
 #include "default.h"
 
-class Router *router = new DefaultRouter;
-
 #endif

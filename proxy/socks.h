@@ -7,11 +7,16 @@
 
 #include <string>
 
+#include "common/context.h"
 #include "common/types.h"
 #include "proxy_manager/types.h"
 
 namespace Config {
 struct Acceptor;
+}
+
+namespace context {
+struct RuntimeContext;
 }
 
 namespace proxy::Socks {
@@ -62,8 +67,8 @@ private:
   Established() = default;
 };
 
-void acceptTCP(asio::ip::tcp::acceptor *ac, asio::io_context &ctx);
-acceptFunc acceptFuncFromConfig(asio::io_context &ctx, const Config::Acceptor &a);
+void acceptTCP(asio::ip::tcp::acceptor * ac, context::RuntimeContext & ctx);
+acceptFunc acceptFuncFromConfig(context::RuntimeContext &ctx, const Config::Acceptor &a);
 }
 
 namespace Config {

@@ -118,7 +118,7 @@ endif ()
 # netJeep
 # ---------------------------------------------------------------------------
 file(GLOB_RECURSE NETJEEP_SOURCES CONFIGURE_DEPENDS
-        proxy/*.cc connection/*.cc cipher/*.cc router/*.cc proxy_manager/*.cc config/*.cc
+        core/*.cc proxy/*.cc connection/*.cc cipher/*.cc router/*.cc proxy_manager/*.cc config/*.cc
 )
 
 add_library(netjeep_core STATIC ${NETJEEP_SOURCES})

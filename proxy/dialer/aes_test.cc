@@ -16,7 +16,7 @@ Dialer::Dialer(cipher_p cipher): _cipher(std::move(cipher)) {
 }
 
 proxy::DialStrategyPtr Dialer::startStat(const std::string &passwd, ConnHolder *holder) {
-  cipher_p c(new cipher::AES::Cipher<128>(passwd.c_str()));
+  cipher_p c(new cipher::AES::Cipher < 128 > (passwd.c_str()));
   return DialStrategyPtr(new Handshake(std::move(c), holder));
 }
 

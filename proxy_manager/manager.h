@@ -14,9 +14,17 @@ namespace asio {
 class io_context;
 }
 
+namespace context {
+struct RuntimeContext;
+}
+
+namespace Config {
+struct Config;
+}
+
 class AcceptorManager {
 public:
-  explicit AcceptorManager(asio::io_context &ctx);
+  explicit AcceptorManager(context::RuntimeContext &ctx, Config::Config &cfg);
   void init();
 
   void addAcceptable(const string &tag, acceptFunc ac);
@@ -26,14 +34,16 @@ public:
   std::error_code registerProtocol(const std::string &name, AcceptorFactory factory);
 
 private:
-  asio::io_context *_ctx;
+  context::RuntimeContext &_ctx;
+  Config::Config &_cfg;
+
   vector<acceptFunc> _acceptor_holder;
   unordered_map<std::string, AcceptorFactory> _factories;
 };
 
 class DialerManager {
 public:
-  explicit DialerManager();
+  explicit DialerManager(Config::Config &cfg);
   void init();
 
   void addDialerBuilder(string tag, dialCoreBuilder builder);
@@ -43,11 +53,11 @@ public:
   std::error_code registerProtocol(const std::string &name, DialerFactory factory);
 
 private:
+  Config::Config &_cfg;
+
   unordered_map<string, dialCoreBuilder> _tagged_dialer;
   dialCoreBuilder _default_builder;
   unordered_map<std::string, DialerFactory> _factories;
 };
-
-inline DialerManager *global_dialer_manager;
 
 #endif
